@@ -1,9 +1,11 @@
 // Cloudflare deployment config (Workers static assets).
 // Cloudflare's Git builds run `npm run build`, then `npx wrangler deploy`,
-// which uploads the static site in ./dist. No server code is involved.
+// which uploads the static site in ./dist plus a tiny Worker (worker/index.ts)
+// that redirects http:// to https://.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "multisphere-solutions",
+  "main": "./worker/index.ts",
   // Pinned so the build never picks "today" in a time zone ahead of Cloudflare's
   // (that caused: "Can't set compatibility date in the future").
   "compatibility_date": "2026-11-01",
@@ -18,6 +20,9 @@
   ],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Run the Worker before serving files so every request can be upgraded to HTTPS.
+    "run_worker_first": true,
     // Astro builds /about/index.html and links to /about (no trailing slash).
     "html_handling": "drop-trailing-slash",
     // Serve dist/404.html for unknown URLs.
