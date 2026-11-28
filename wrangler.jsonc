@@ -7,6 +7,9 @@
   // Pinned so the build never picks "today" in a time zone ahead of Cloudflare's
   // (that caused: "Can't set compatibility date in the future").
   "compatibility_date": "2026-11-01",
+  // Keep the *.workers.dev address and per-version preview URLs available.
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     // Astro builds /about/index.html and links to /about (no trailing slash).
