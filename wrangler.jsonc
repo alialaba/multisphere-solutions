@@ -10,6 +10,12 @@
   // Keep the *.workers.dev address and per-version preview URLs available.
   "workers_dev": true,
   "preview_urls": true,
+  // Serve the site on the real domain. Cloudflare creates the DNS records
+  // and certificates (the zone is in this account). MX/email is untouched.
+  "routes": [
+    { "pattern": "multispheresolutions.com", "custom_domain": true },
+    { "pattern": "www.multispheresolutions.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     // Astro builds /about/index.html and links to /about (no trailing slash).
