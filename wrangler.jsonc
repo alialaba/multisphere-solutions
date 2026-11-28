@@ -1,8 +1,17 @@
-
+// Cloudflare deployment config (Workers static assets).
+// Cloudflare's Git builds run `npm run build`, then `npx wrangler deploy`,
+// which uploads the static site in ./dist. No server code is involved.
 {
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "multisphere-solutions",
-  "compatibility_date": "2026-11-27",
+  // Pinned so the build never picks "today" in a time zone ahead of Cloudflare's
+  // (that caused: "Can't set compatibility date in the future").
+  "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    // Astro builds /about/index.html and links to /about (no trailing slash).
+    "html_handling": "drop-trailing-slash",
+    // Serve dist/404.html for unknown URLs.
+    "not_found_handling": "404-page"
   }
 }
