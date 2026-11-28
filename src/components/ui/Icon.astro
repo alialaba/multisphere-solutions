@@ -1,0 +1,47 @@
+---
+/**
+ * Lucide icon via astro-icon (inlined SVG at build time, zero JS).
+ * Decorative by default (aria-hidden). Pass `label` when the icon carries
+ * meaning on its own, e.g. an icon-only button or social link.
+ *
+ * Accepts any Lucide name (https://lucide.dev/icons) plus a few v1 aliases.
+ */
+import { Icon as AstroIcon } from 'astro-icon/components';
+
+const aliases: Record<string, string> = {
+  close: 'x',
+  external: 'external-link',
+  'check-circle': 'circle-check',
+  'alert-circle': 'circle-alert',
+  'alert-triangle': 'triangle-alert',
+  file: 'file-text',
+  x: 'twitter', // the X (Twitter) brand mark; use 'close' for a close icon
+};
+
+interface Props {
+  /** Lucide icon name, e.g. "graduation-cap". */
+  name: string;
+  /** Accessible label. Omit for decorative icons. */
+  label?: string;
+  /** Any CSS length; defaults to 1em so icons scale with text. */
+  size?: string;
+  class?: string;
+  'stroke-width'?: number;
+}
+
+const { name, label, size = '1em', class: className, 'stroke-width': strokeWidth = 1.75 } = Astro.props;
+const resolved = aliases[name] ?? name;
+---
+
+<AstroIcon
+  name={`lucide:${resolved}`}
+  width={size}
+  height={size}
+  class:list={['icon', className]}
+  stroke-width={strokeWidth}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  title={undefined}
+/>

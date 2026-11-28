@@ -1,0 +1,128 @@
+---
+/**
+ * Animated statistic. The final value is in the HTML (readable without JS,
+ * by search engines and screen readers); the count-up is visual only.
+ * `todo` marks a placeholder value the client must replace — never ship
+ * invented figures.
+ */
+import IconBadge from './IconBadge.astro';
+
+interface Props {
+  /** The figure. `null` = not yet supplied: shows a dash, no count-up. */
+  value: number | null;
+  label: string;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  icon?: string;
+  /** Placeholder awaiting real data (shows a TODO tag). */
+  todo?: boolean;
+}
+
+const { value, label, prefix = '', suffix = '', decimals = 0, icon, todo = false } = Astro.props;
+const formatted =
+  value === null ? null : value.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+---
+
+<div class="counter" class:list={{ 'is-todo': todo }}>
+  {icon && <IconBadge icon={icon} tone="glass" />}
+  {
+    formatted === null ? (
+      <p class="counter__value counter__value--pending">
+        <span aria-hidden="true">—</span>
+        <span class="visually-hidden">Figure to be confirmed</span>
+      </p>
+    ) : (
+      <p class="counter__value">
+        {/* prettier-ignore */}
+        <span aria-hidden="true">{prefix}<span data-count-to={value} data-decimals={decimals}>{formatted}</span>{suffix}</span><span class="visually-hidden">{`${prefix}${formatted}${suffix}`}</span>
+      </p>
+    )
+  }
+  <p class="counter__label">
+    {label}
+    {todo && <span class="counter__todo">TODO: replace with real figure</span>}
+  </p>
+</div>
+
+<style>
+  .counter {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+  }
+
+  .counter__value {
+    font-family: var(--font-display);
+    font-size: var(--step-3xl);
+    font-weight: var(--weight-heavy);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-heading);
+  }
+
+  .counter__value--pending {
+    color: var(--color-text-muted);
+  }
+
+  .counter__label {
+    display: grid;
+    gap: 0.35em;
+    color: var(--color-text-muted);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-medium);
+    max-width: 22ch;
+  }
+
+  .counter__todo {
+    justify-self: start;
+    padding: 0.15em 0.5em;
+    border-radius: var(--radius-xs);
+    background: var(--amber-400);
+    color: var(--navy-950);
+    font-size: var(--step-2xs);
+    font-weight: var(--weight-bold);
+  }
+</style>
+
+<script>
+  import { onPageLoad, prefersReducedMotion } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    const nums = [...document.querySelectorAll<HTMLElement>('[data-count-to]:not([data-counted])')];
+    if (!nums.length || prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+
+    const run = (el: HTMLElement) => {
+      el.dataset.counted = 'true';
+      const target = Number(el.dataset.countTo);
+      const decimals = Number(el.dataset.decimals ?? 0);
+      const fmt = (n: number) =>
+        n.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      const duration = 1600;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 4);
+        el.textContent = fmt(target * eased);
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            run(e.target as HTMLElement);
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.6 },
+    );
+    nums.forEach((n) => {
+      n.textContent = '0';
+      io.observe(n);
+    });
+  });
+</script>

@@ -1,0 +1,150 @@
+---
+/**
+ * Modal dialog on native <dialog>: focus is moved in and trapped by the
+ * browser, Escape closes, focus returns to the trigger. Clicking the
+ * backdrop also closes.
+ *
+ * Open it with any element carrying data-modal-open="<id>".
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Visually hide the title (still the dialog's accessible name). */
+  hideTitle?: boolean;
+  size?: 'md' | 'lg';
+}
+
+const { id, title, hideTitle = false, size = 'md' } = Astro.props;
+---
+
+<dialog class="modal" id={id} aria-labelledby={`${id}-title`} data-modal data-size={size}>
+  <div class="modal__inner">
+    <header class="modal__head">
+      <h2 id={`${id}-title`} class:list={['modal__title', { 'visually-hidden': hideTitle }]}>{title}</h2>
+      <form method="dialog">
+        <button class="modal__close" type="submit" autofocus>
+          <Icon name="close" size="1.25rem" /><span class="visually-hidden">Close</span>
+        </button>
+      </form>
+    </header>
+    <div class="modal__body">
+      <slot />
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .modal {
+    width: min(100% - 2rem, 40rem);
+    max-height: min(90dvh, 52rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .modal[data-size='lg'] {
+    width: min(100% - 2rem, 58rem);
+  }
+
+  .modal::backdrop {
+    background: rgb(10 31 68 / 0.6);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal__inner {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+
+  .modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-s) 0 var(--space-m);
+  }
+
+  .modal__title {
+    font-size: var(--step-lg);
+  }
+
+  .modal__close {
+    display: inline-grid;
+    place-items: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    margin-inline-start: auto;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--cloud);
+    color: var(--navy-950);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .modal__close:hover {
+    background: var(--mint-200);
+  }
+
+  .modal__body {
+    padding: var(--space-s) var(--space-m) var(--space-m);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .modal[open] {
+      animation: modal-in var(--duration-base) var(--ease-out);
+    }
+
+    .modal[open]::backdrop {
+      animation: fade-in var(--duration-base) var(--ease-out);
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-modal-open]:not([data-modal-bound])').forEach((trigger) => {
+      trigger.dataset.modalBound = 'true';
+      trigger.addEventListener('click', (e) => {
+        const dialog = document.getElementById(trigger.dataset.modalOpen!) as HTMLDialogElement | null;
+        if (!dialog) return;
+        e.preventDefault();
+        dialog.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      });
+    });
+
+    document.querySelectorAll<HTMLDialogElement>('dialog[data-modal]:not([data-modal-bound])').forEach((dialog) => {
+      dialog.dataset.modalBound = 'true';
+      dialog.addEventListener('close', () => (document.documentElement.style.overflow = ''));
+      // Click on the backdrop (outside the inner box) closes.
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    });
+  });
+</script>

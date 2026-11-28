@@ -1,0 +1,251 @@
+/*
+ * Layout primitives (Every Layout–style). Each takes its spacing from a
+ * custom property so it can be tuned per instance without new classes.
+ */
+
+/* ---------------------------------------------------------------- Container */
+
+.container {
+  --container-max: var(--container-default);
+  width: min(100% - 2 * var(--gutter), var(--container-max));
+  margin-inline: auto;
+}
+
+.container[data-size='narrow'] {
+  --container-max: var(--container-narrow);
+}
+
+.container[data-size='wide'] {
+  --container-max: var(--container-wide);
+}
+
+/* ---------------------------------------------------------------- Stack: vertical rhythm */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.stack > * {
+  margin-block: 0;
+}
+
+.stack > * + * {
+  margin-block-start: var(--stack-space, var(--space-s));
+}
+
+/* ---------------------------------------------------------------- Cluster: wrapping inline group */
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cluster-space, var(--space-xs));
+  justify-content: var(--cluster-justify, flex-start);
+  align-items: var(--cluster-align, center);
+}
+
+/* ---------------------------------------------------------------- Grid: auto-fit, no media queries */
+
+.grid {
+  display: grid;
+  gap: var(--grid-gap, var(--space-m));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+  );
+}
+
+/* auto-fill keeps column width when there are few items */
+.grid[data-fill] {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+  );
+}
+
+/* ---------------------------------------------------------------- Sidebar: content + side panel */
+
+.with-sidebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sidebar-gap, var(--space-l));
+}
+
+.with-sidebar > :first-child {
+  flex-basis: var(--sidebar-width, 18rem);
+  flex-grow: 1;
+}
+
+.with-sidebar > :last-child {
+  flex-basis: 0;
+  flex-grow: 999;
+  min-inline-size: var(--sidebar-content-min, 55%);
+}
+
+/* Put the sidebar on the right: content first in source order */
+.with-sidebar[data-side='end'] > :first-child {
+  flex-basis: 0;
+  flex-grow: 999;
+  min-inline-size: var(--sidebar-content-min, 55%);
+}
+
+.with-sidebar[data-side='end'] > :last-child {
+  flex-basis: var(--sidebar-width, 18rem);
+  flex-grow: 1;
+  min-inline-size: 0;
+}
+
+/* ---------------------------------------------------------------- Switcher: row ↔ column at a threshold */
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--switcher-gap, var(--space-m));
+}
+
+.switcher > * {
+  flex-grow: 1;
+  flex-basis: calc((var(--switcher-threshold, 40rem) - 100%) * 999);
+}
+
+/* More than N children always stacks */
+.switcher > :nth-last-child(n + 5),
+.switcher > :nth-last-child(n + 5) ~ * {
+  flex-basis: 100%;
+}
+
+/* ---------------------------------------------------------------- Section */
+
+.section {
+  padding-block: var(--section-space, var(--space-2xl));
+}
+
+.section[data-space='tight'] {
+  --section-space: var(--space-xl);
+}
+
+.section[data-space='loose'] {
+  --section-space: var(--space-3xl);
+}
+
+.section[data-surface='alt'] {
+  background: var(--color-surface-alt);
+}
+
+.section[data-surface='alt'][data-texture] {
+  background: var(--texture-dots-dark), var(--color-surface-alt);
+}
+
+.section[data-surface='accent'] {
+  background: var(--color-surface-accent);
+  --color-link: var(--color-action-on-accent);
+  --color-action: var(--color-action-on-accent);
+}
+
+[data-surface='inverse'] {
+  background-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  --color-heading: var(--color-text-inverse);
+  --color-text-muted: var(--color-text-inverse-muted);
+  --color-border: var(--color-border-inverse);
+  --color-link: var(--color-action-on-dark);
+  --color-link-hover: var(--color-text-inverse);
+}
+
+/* Dark sections get depth: emerald + navy glows over a fine dot texture */
+/* (background shorthand: the dot texture token carries its own position/size) */
+.section[data-surface='inverse'],
+[data-surface='inverse'][data-atmosphere] {
+  background: var(--texture-dots), var(--glow-emerald), var(--glow-navy), var(--color-surface-inverse);
+}
+
+/* Light sections may opt into the dot texture */
+.section[data-texture] {
+  background: var(--texture-dots-dark), var(--color-surface);
+}
+
+/* Consecutive white sections get a hairline between them */
+.section:not([data-surface]) + .section:not([data-surface]) {
+  border-block-start: var(--border-hairline);
+}
+
+.section {
+  position: relative;
+  isolation: isolate;
+}
+
+/* ---------------------------------------------------------------- Section head: heading + optional lede/action */
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+  margin-block-end: var(--space-l);
+}
+
+.section-head > :first-child {
+  max-width: 44rem;
+}
+
+.section-head p {
+  margin-block-start: var(--space-2xs);
+  color: var(--color-text-muted);
+  font-size: var(--step-md);
+  line-height: 1.5;
+}
+
+.section-head[data-align='center'] {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.section-head[data-align='center'] > :first-child {
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------- Full bleed (inside a container) */
+
+.full-bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+/*
+ * 100vw includes the scrollbar, so full-bleed overshoots by its width.
+ * Clipping on <main> (not body, whose overflow propagates to the viewport)
+ * trims that sliver without creating a scroll container — sticky still works.
+ */
+main {
+  overflow-x: clip;
+  /* The header is fixed: push content below it… */
+  padding-block-start: var(--header-height);
+}
+
+/* …unless the page opens with a dark hero, which the header floats over. */
+body:has(main > [data-hero]:first-child) main {
+  padding-block-start: 0;
+}
+
+
+/* ---------------------------------------------------------------- Container query hosts */
+
+.cq {
+  container-type: inline-size;
+}
+
+/* ---------------------------------------------------------------- Split: heading column + content column */
+
+.split {
+  display: grid;
+  gap: var(--space-m) var(--space-xl);
+}
+
+@media (min-width: 56em) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+}

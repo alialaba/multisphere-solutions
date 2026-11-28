@@ -1,0 +1,34 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+type Space = 'xs' | 's' | 'm' | 'l' | 'xl' | 's-l' | 'm-xl';
+
+type Props = HTMLAttributes<'div'> & {
+  /** Minimum column width before wrapping, any CSS length. */
+  min?: string;
+  gap?: Space;
+  /** auto-fill keeps column width when there are few items. */
+  fill?: boolean;
+  as?: HTMLTag;
+};
+
+const {
+  min = '16rem',
+  gap = 'm',
+  fill = false,
+  as: Tag = 'div',
+  class: className,
+  style,
+  ...rest
+} = Astro.props;
+const vars = `--grid-min: ${min}; --grid-gap: var(--space-${gap});`;
+---
+
+<Tag
+  class:list={['grid', className]}
+  data-fill={fill || undefined}
+  style={[vars, style].filter(Boolean).join(' ')}
+  {...rest}
+>
+  <slot />
+</Tag>

@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+type Props = HTMLAttributes<'div'> & {
+  /** narrow = prose (42rem), default = 72rem, wide = 88rem */
+  size?: 'narrow' | 'default' | 'wide';
+  as?: HTMLTag;
+};
+
+const { size = 'default', as: Tag = 'div', class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['container', className]} data-size={size === 'default' ? undefined : size} {...rest}>
+  <slot />
+</Tag>

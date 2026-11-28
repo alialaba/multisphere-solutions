@@ -1,0 +1,351 @@
+---
+/**
+ * Homepage hero: headline, tagline subline and two actions on the left; a
+ * layered collage of photos in circle/pebble masks with floating chips on the
+ * right. Deep navy with emerald glow. One orchestrated entrance animation
+ * (skipped with reduced motion). Stacks vertically on small screens.
+ */
+import { Image } from 'astro:assets';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { photos } from '@/assets/images';
+
+const chips = [
+  { label: 'Research', icon: 'chart-no-axes-combined', pos: 'chip--a' },
+  { label: 'Training', icon: 'presentation', pos: 'chip--b' },
+  { label: 'Consultancy', icon: 'graduation-cap', pos: 'chip--c' },
+];
+---
+
+<section class="hero" data-surface="inverse" data-hero aria-labelledby="hero-title">
+  <span class="hero__glow" aria-hidden="true"></span>
+
+  <Container size="wide" class="hero__grid">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title">Turning Knowledge into Solutions for Sustainable Impact</h1>
+      <p class="hero__sub">We are a professional services and consultancy company committed to strengthening institutions, informing decisions and advancing sustainable development through research, consultancy, training, human capacity development and digital communication.</p>
+      <div class="cluster hero__actions">
+        <Button href="/services" size="lg" icon="arrow-right">Explore our services</Button>
+        <Button href="/contact" size="lg" variant="on-dark-secondary">Contact us</Button>
+      </div>
+    </div>
+
+    <div class="collage">
+      <span class="collage__ring collage__ring--1" aria-hidden="true"></span>
+      <span class="collage__ring collage__ring--2" aria-hidden="true"></span>
+
+      <figure class="collage__img collage__img--main mask-circle">
+        <Image
+          src={photos.heroCollaboration.src}
+          alt={photos.heroCollaboration.alt}
+          widths={[400, 640, 900, 1200]}
+          sizes="(min-width: 64em) 36vw, 80vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+      <figure class="collage__img collage__img--side mask-pebble">
+        <Image
+          src={photos.heroMeeting.src}
+          alt={photos.heroMeeting.alt}
+          widths={[300, 480, 720]}
+          sizes="(min-width: 64em) 20vw, 45vw"
+          loading="eager"
+        />
+      </figure>
+      <figure class="collage__img collage__img--small mask-circle">
+        <Image
+          src={photos.heroAudience.src}
+          alt={photos.heroAudience.alt}
+          widths={[240, 400]}
+          sizes="(min-width: 64em) 14vw, 30vw"
+          loading="eager"
+        />
+      </figure>
+
+      <ul role="list" class="collage__chips" aria-label="Areas of expertise">
+        {
+          chips.map((c) => (
+            <li class:list={['chip', c.pos]}>
+              <span class="chip__icon">
+                <Icon name={c.icon} />
+              </span>
+              {c.label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: calc(var(--header-height) + var(--space-l)) var(--space-2xl);
+    background: var(--texture-dots), var(--navy-950);
+  }
+
+  .hero__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(42rem 34rem at 78% 40%, rgb(15 157 88 / 0.32), transparent 70%),
+      radial-gradient(30rem 26rem at 8% 100%, rgb(22 51 107 / 0.95), transparent 70%),
+      radial-gradient(24rem 18rem at 30% 0%, rgb(22 51 107 / 0.6), transparent 70%);
+  }
+
+  .hero :global(.hero__grid) {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  @media (min-width: 64em) {
+    .hero {
+      min-height: min(100svh, 56rem);
+      display: flex;
+      align-items: center;
+    }
+
+    .hero :global(.hero__grid) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+  }
+
+  /* ------------------------------------------------------------ Copy */
+
+  .hero__copy {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+
+  /* Sized to set in 3 lines on desktop and 3–4 on phones */
+  .hero__title {
+    max-width: 18ch;
+    font-size: clamp(2rem, 1.5rem + 2.6vw, 4rem);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--white);
+  }
+
+  /* Intro paragraph: calm body text under the headline (soft white on navy, ~13:1) */
+  .hero__sub {
+    max-width: 54ch;
+    color: var(--navy-100);
+    font-size: var(--step-base);
+    font-weight: var(--weight-regular);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .hero__actions {
+    --cluster-space: var(--space-xs);
+    margin-block-start: var(--space-2xs);
+  }
+
+  /* ------------------------------------------------------------ Collage */
+
+  .collage {
+    position: relative;
+    width: min(100%, 36rem);
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+
+  .collage__img {
+    position: absolute;
+    margin: 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .collage__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .collage__img--main {
+    inset-block-start: 6%;
+    inset-inline-end: 0;
+    width: 70%;
+    border: 6px solid rgb(255 255 255 / 0.08);
+  }
+
+  .collage__img--side {
+    inset-block-end: 0;
+    inset-inline-start: 2%;
+    width: 44%;
+    aspect-ratio: 4 / 5;
+    border: 6px solid var(--navy-950);
+  }
+
+  .collage__img--small {
+    inset-block-start: 0;
+    inset-inline-start: 10%;
+    width: 30%;
+    border: 5px solid var(--navy-950);
+  }
+
+  .collage__ring {
+    position: absolute;
+    border: 1.5px solid rgb(52 211 153 / 0.35);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .collage__ring--1 {
+    inset: -4% -6% auto auto;
+    width: 86%;
+    aspect-ratio: 1;
+  }
+
+  .collage__ring--2 {
+    inset: auto auto -6% -8%;
+    width: 52%;
+    aspect-ratio: 1;
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  /* ------------------------------------------------------------ Chips */
+
+  .collage__chips {
+    margin: 0;
+  }
+
+  .chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.5em 1em 0.5em 0.5em;
+    border-radius: var(--radius-full);
+    background: rgb(255 255 255 / 0.94);
+    color: var(--navy-950);
+    font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.95rem);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(8px);
+  }
+
+  .chip__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--mint-200);
+    color: var(--emerald-600);
+  }
+
+  .chip--a {
+    inset-block-start: 14%;
+    inset-inline-end: -2%;
+  }
+
+  .chip--b {
+    inset-block-start: 46%;
+    inset-inline-start: -4%;
+  }
+
+  .chip--c {
+    inset-block-end: 8%;
+    inset-inline-end: 6%;
+  }
+
+  @media (max-width: 29.99em) {
+    .chip--a {
+      inset-inline-end: 0;
+    }
+
+    .chip--b {
+      inset-inline-start: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------ The one orchestrated entrance */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__title,
+    .hero__sub,
+    .hero__actions {
+      animation: hero-up 800ms var(--ease-out) backwards;
+    }
+
+    .hero__sub {
+      animation-delay: 120ms;
+    }
+
+    .hero__actions {
+      animation-delay: 220ms;
+    }
+
+    .collage__img--main {
+      animation: hero-pop 900ms var(--ease-out) 150ms backwards;
+    }
+
+    .collage__img--side {
+      animation: hero-pop 900ms var(--ease-out) 300ms backwards;
+    }
+
+    .collage__img--small {
+      animation: hero-pop 900ms var(--ease-out) 420ms backwards;
+    }
+
+    .collage__ring {
+      animation: hero-fade 1200ms var(--ease-out) 300ms backwards;
+    }
+
+    .chip {
+      animation: hero-chip 600ms var(--ease-spring) backwards;
+    }
+
+    .chip--a {
+      animation-delay: 700ms;
+    }
+
+    .chip--b {
+      animation-delay: 820ms;
+    }
+
+    .chip--c {
+      animation-delay: 940ms;
+    }
+  }
+
+  @keyframes hero-up {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+
+  @keyframes hero-pop {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hero-chip {
+    from {
+      opacity: 0;
+      scale: 0.6;
+      translate: 0 10px;
+    }
+  }
+</style>

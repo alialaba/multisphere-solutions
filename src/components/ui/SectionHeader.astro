@@ -1,0 +1,37 @@
+---
+/**
+ * Section heading block: optional eyebrow, the h2, one short line, and an
+ * optional action link. Reveals on scroll.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  id?: string;
+  eyebrow?: string;
+  /** One short sentence (~20 words max). */
+  text?: string;
+  align?: 'start' | 'center';
+  action?: { label: string; href: string };
+  /** Heading level (default 2). */
+  level?: 2 | 3;
+}
+
+const { title, id, eyebrow, text, align = 'start', action, level = 2 } = Astro.props;
+const H = `h${level}` as const;
+---
+
+<div class="section-head" data-align={align === 'center' ? 'center' : undefined} data-reveal="self">
+  <div>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <H id={id}>{title}</H>
+    {text && <p>{text}</p>}
+  </div>
+  {
+    action && (
+      <a class="text-link section-head__action" href={action.href}>
+        {action.label} <Icon name="arrow-right" />
+      </a>
+    )
+  }
+</div>

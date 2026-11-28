@@ -1,0 +1,67 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type Variant = 'primary' | 'secondary' | 'ghost' | 'on-dark' | 'on-dark-secondary';
+type Size = 'sm' | 'md' | 'lg';
+
+type Common = {
+  variant?: Variant;
+  size?: Size;
+  /** Full width. */
+  block?: boolean;
+  disabled?: boolean;
+  /** Trailing Lucide icon; nudges right on hover. */
+  icon?: string;
+  /** Leading Lucide icon. */
+  iconStart?: string;
+};
+
+type Props = Common &
+  (
+    | ({ href: string } & Omit<HTMLAttributes<'a'>, 'href'>)
+    | ({ href?: undefined; type?: 'button' | 'submit' | 'reset' } & Omit<HTMLAttributes<'button'>, 'type'>)
+  );
+
+const {
+  variant = 'primary',
+  size = 'md',
+  block = false,
+  disabled = false,
+  icon,
+  iconStart,
+  href,
+  type,
+  class: className,
+  ...rest
+} = Astro.props as Common & { href?: string; class?: string; type?: string; [k: string]: unknown };
+
+const shared = {
+  class: ['btn', className].filter(Boolean).join(' '),
+  'data-variant': variant === 'primary' ? undefined : variant,
+  'data-size': size === 'md' ? undefined : size,
+  'data-block': block || undefined,
+};
+---
+
+{
+  href && !disabled ? (
+    <a {...shared} href={href} {...rest}>
+      {iconStart && <Icon name={iconStart} />}
+      <slot />
+      {icon && <Icon name={icon} class="btn__icon-end" />}
+    </a>
+  ) : href ? (
+    <a {...shared} {...rest} aria-disabled="true" role="link">
+      {iconStart && <Icon name={iconStart} />}
+      <slot />
+      {icon && <Icon name={icon} class="btn__icon-end" />}
+    </a>
+  ) : (
+    <button {...shared} type={(type as 'button' | 'submit' | 'reset' | undefined) ?? 'button'} disabled={disabled} {...rest}>
+      {iconStart && <Icon name={iconStart} />}
+      <slot />
+      {icon && <Icon name={icon} class="btn__icon-end" />}
+    </button>
+  )
+}

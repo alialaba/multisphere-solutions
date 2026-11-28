@@ -1,0 +1,118 @@
+---
+/**
+ * Closing call to action: rounded inset panel with a background photo,
+ * full navy overlay, emerald glow and the ring motif.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Container from './Container.astro';
+import Button from './Button.astro';
+import { photos } from '@/assets/images';
+
+interface Props {
+  heading?: string;
+  text?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  image?: { src: ImageMetadata; alt: string };
+}
+
+const {
+  heading = 'Let’s work together',
+  text = 'Let’s turn knowledge into solutions.',
+  ctaLabel = 'Contact us',
+  ctaHref = '/contact',
+  secondaryLabel = 'Explore our services',
+  secondaryHref = '/services',
+  image = photos.heroMeeting,
+} = Astro.props;
+const id = 'cta-band-heading';
+---
+
+<section class="cta-band" aria-labelledby={id}>
+  <Container size="wide">
+    <div class="cta-band__panel" data-surface="inverse">
+      <Image class="cta-band__img" src={image.src} alt="" widths={[640, 1024, 1600]} sizes="(min-width: 90rem) 90rem, 100vw" />
+      <span class="cta-band__veil" aria-hidden="true"></span>
+      <span class="rings cta-band__rings" aria-hidden="true"></span>
+      <div class="cta-band__content">
+        <h2 id={id}>{heading}</h2>
+        {text && <p class="cta-band__text">{text}</p>}
+        <div class="cluster cta-band__actions">
+          <Button href={ctaHref} variant="on-dark" size="lg" icon="arrow-right">{ctaLabel}</Button>
+          {secondaryLabel && <Button href={secondaryHref} variant="on-dark-secondary" size="lg">{secondaryLabel}</Button>}
+        </div>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .cta-band {
+    padding-block: var(--space-xl);
+  }
+
+  .cta-band__panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: var(--space-2xl) var(--space-m-xl);
+    border-radius: var(--radius-xl);
+    background-color: var(--navy-950);
+    text-align: center;
+  }
+
+  .cta-band__img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cta-band__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      var(--texture-dots),
+      radial-gradient(36rem 22rem at 50% 120%, rgb(15 157 88 / 0.45), transparent 70%),
+      linear-gradient(rgb(10 31 68 / 0.86), rgb(10 31 68 / 0.8));
+  }
+
+  .cta-band__rings {
+    --rings-size: clamp(12rem, 28vw, 22rem);
+    --rings-color: rgb(52 211 153 / 0.3);
+    inset-block-start: -22%;
+    inset-inline-start: -6%;
+    z-index: -1;
+  }
+
+  .cta-band__content {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .cta-band h2 {
+    font-size: var(--step-2xl);
+    font-weight: var(--weight-heavy);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.05;
+  }
+
+  .cta-band__text {
+    color: var(--navy-100);
+    font-size: var(--step-md);
+  }
+
+  .cta-band__actions {
+    justify-content: center;
+    margin-block-start: var(--space-xs);
+  }
+</style>

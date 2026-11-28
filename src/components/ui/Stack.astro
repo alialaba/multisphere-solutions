@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+type Space = '3xs' | '2xs' | 'xs' | 's' | 'm' | 'l' | 'xl' | '2xl';
+
+type Props = HTMLAttributes<'div'> & {
+  /** Gap between children, from the spacing scale. */
+  space?: Space;
+  as?: HTMLTag;
+};
+
+const { space = 's', as: Tag = 'div', class: className, style, ...rest } = Astro.props;
+const spaceStyle = `--stack-space: var(--space-${space});`;
+---
+
+<Tag class:list={['stack', className]} style={[spaceStyle, style].filter(Boolean).join(' ')} {...rest}>
+  <slot />
+</Tag>

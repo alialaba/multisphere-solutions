@@ -1,0 +1,33 @@
+---
+/**
+ * Scroll reveal: a subtle fade + slide when the block enters the viewport.
+ * `stagger` reveals direct children one after another.
+ * Content is fully visible without JS and with prefers-reduced-motion.
+ * Behaviour lives in site/RevealScript.astro (loaded once by BaseLayout), so
+ * plain [data-reveal] attributes work anywhere too.
+ */
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  as?: HTMLTag;
+  stagger?: boolean;
+  /** Direction of travel. */
+  from?: 'up' | 'left' | 'right' | 'none';
+  /** Delay in ms before this block reveals. */
+  delay?: number;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { as: Tag = 'div', stagger = false, from = 'up', delay = 0, class: className, ...rest } = Astro.props;
+---
+
+<Tag
+  class={className}
+  data-reveal={stagger ? 'stagger' : 'self'}
+  data-reveal-from={from === 'up' ? undefined : from}
+  style={delay ? `--reveal-delay: ${delay}ms` : undefined}
+  {...rest}
+>
+  <slot />
+</Tag>

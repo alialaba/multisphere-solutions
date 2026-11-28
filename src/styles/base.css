@@ -1,0 +1,320 @@
+/* Element defaults */
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scroll-padding-block-start: calc(var(--header-height) + 1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--step-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  font-kerning: normal;
+  font-variant-numeric: proportional-nums;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------------------------------------------------------------- Headings
+   Bricolage Grotesque: optical size follows font-size automatically, so large
+   headings get the tighter display cut. Weight steps down as size steps down. */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--step-2xl);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+h2 {
+  font-size: var(--step-xl);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+h3 {
+  font-size: var(--step-lg);
+  font-weight: var(--weight-semibold);
+}
+
+h4 {
+  font-size: var(--step-md);
+  font-weight: var(--weight-semibold);
+}
+
+h5,
+h6 {
+  font-family: var(--font-sans);
+  font-size: var(--step-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  letter-spacing: 0;
+}
+
+p,
+li,
+dd,
+blockquote,
+figcaption {
+  text-wrap: pretty;
+}
+
+strong,
+b {
+  font-weight: var(--weight-semibold);
+}
+
+small {
+  font-size: var(--step-xs);
+}
+
+abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+/* ---------------------------------------------------------------- Links */
+
+a {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+a:hover {
+  color: var(--color-link-hover);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+/* ---------------------------------------------------------------- Focus */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xs);
+}
+
+/* Any dark surface opts into the amber ring */
+[data-surface='inverse'] :focus-visible,
+[data-surface='inverse']:focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+/* Short, clearly-marked placeholder text for the client to replace */
+.todo {
+  outline: 1.5px dashed var(--amber-800);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--navy-800);
+}
+
+/* ---------------------------------------------------------------- Media */
+
+img,
+video {
+  border-radius: inherit;
+}
+
+figure {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+figcaption {
+  color: var(--color-text-muted);
+  font-size: var(--step-xs);
+  line-height: var(--leading-ui);
+}
+
+hr {
+  border: 0;
+  border-block-start: var(--border-hairline);
+}
+
+/* ---------------------------------------------------------------- Tables
+   Wrap wide tables in .table-scroll so they scroll in their own container. */
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.table-scroll:focus-visible {
+  outline-offset: 0;
+}
+
+table {
+  width: 100%;
+  font-size: var(--step-sm);
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  text-align: start;
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  font-size: var(--step-md);
+  padding-block-end: var(--space-xs);
+}
+
+th,
+td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--space-2xs) var(--space-xs);
+  border-block-end: var(--border-hairline);
+}
+
+th:first-child,
+td:first-child {
+  padding-inline-start: 0;
+}
+
+thead th {
+  font-weight: var(--weight-semibold);
+  border-block-end: 2px solid var(--color-text);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Forms (bare elements) */
+
+label {
+  display: inline-block;
+  font-weight: var(--weight-semibold);
+  font-size: var(--step-sm);
+  line-height: var(--leading-ui);
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: var(--weight-semibold);
+}
+
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- Prose
+   For long-form CMS content (insights, service details, careers). */
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-block-start: var(--flow-space, 1em);
+}
+
+.prose :is(h2, h3, h4) {
+  --flow-space: 1.8em;
+}
+
+.prose :is(h2, h3, h4) + * {
+  --flow-space: 0.6em;
+}
+
+.prose h2 {
+  font-size: var(--step-lg);
+}
+
+.prose h3 {
+  font-size: var(--step-md);
+}
+
+.prose h4 {
+  font-family: var(--font-sans);
+  font-size: var(--step-base);
+  font-weight: var(--weight-semibold);
+}
+
+.prose :is(ul, ol) {
+  padding-inline-start: 1.25em;
+}
+
+.prose li + li {
+  margin-block-start: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--color-accent);
+}
+
+.prose blockquote {
+  border-inline-start: 3px solid var(--color-accent);
+  padding-inline-start: var(--space-s);
+  font-family: var(--font-display);
+  font-size: var(--step-md);
+  line-height: 1.4;
+}
+
+.prose blockquote p + p {
+  margin-block-start: 0.5em;
+}
+
+.prose :is(figure, img, .table-scroll) {
+  --flow-space: 2em;
+}
+
+.prose img {
+  border-radius: var(--radius-lg);
+}
+
+.prose hr {
+  --flow-space: 2.5em;
+  margin-block-end: 2.5em;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-surface-alt);
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius-xs);
+}

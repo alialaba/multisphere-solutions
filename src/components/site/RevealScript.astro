@@ -1,0 +1,71 @@
+---
+/**
+ * Site-wide scroll reveal for any element with data-reveal="self" | "stagger".
+ * Included once in BaseLayout. Hidden states apply only with JS and without
+ * prefers-reduced-motion, so content is never lost.
+ */
+---
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    html.js [data-reveal='self']:not(.is-revealed),
+    html.js [data-reveal='stagger']:not(.is-revealed) > * {
+      opacity: 0;
+      translate: var(--reveal-x, 0) var(--reveal-y, 28px);
+    }
+
+    html.js [data-reveal-from='left'] {
+      --reveal-x: -32px;
+      --reveal-y: 0;
+    }
+
+    html.js [data-reveal-from='right'] {
+      --reveal-x: 32px;
+      --reveal-y: 0;
+    }
+
+    html.js [data-reveal-from='none'] {
+      --reveal-y: 0;
+    }
+
+    html.js [data-reveal='self'],
+    html.js [data-reveal='stagger'] > * {
+      transition:
+        opacity var(--duration-reveal) var(--ease-out),
+        translate var(--duration-reveal) var(--ease-out);
+      transition-delay: calc(var(--reveal-delay, 0ms) + var(--reveal-i, 0) * 90ms);
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    const blocks = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)');
+    if (!blocks.length) return;
+
+    blocks.forEach((block) => {
+      if (block.dataset.reveal === 'stagger') {
+        [...block.children].forEach((child, i) => (child as HTMLElement).style.setProperty('--reveal-i', String(i)));
+      }
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      blocks.forEach((b) => b.classList.add('is-revealed'));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-revealed');
+          io.unobserve(entry.target);
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    );
+    blocks.forEach((b) => io.observe(b));
+  });
+</script>

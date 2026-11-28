@@ -1,0 +1,19 @@
+---
+/** Pill label for categories, status and types. */
+import Icon from './Icon.astro';
+
+interface Props {
+  tone?: 'mint' | 'navy' | 'cloud' | 'outline' | 'glass' | 'warning';
+  icon?: string;
+  /** Leading status dot. */
+  dot?: boolean;
+  class?: string;
+}
+
+const { tone = 'mint', icon, dot = false, class: className } = Astro.props;
+---
+
+<span class:list={['badge', className]} data-tone={tone === 'mint' ? undefined : tone} data-dot={dot || undefined}>
+  {icon && <Icon name={icon} />}
+  <slot />
+</span>

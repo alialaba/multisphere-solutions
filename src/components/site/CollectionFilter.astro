@@ -1,0 +1,252 @@
+---
+/**
+ * Client-side filter for a list of items, with optional search.
+ *
+ * Markup contract: the list has data-filter-list="<id>"; each item has
+ * data-<group>="value [value…]" for every group, and data-search="text".
+ * Without JS the toolbar stays hidden and every item shows.
+ * With JS: chips toggle (aria-pressed), search filters as you type, the
+ * result count is announced, and the grid reflows with a View Transition
+ * where supported (skipped with reduced motion).
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Group {
+  /** Data attribute name on items, e.g. "type" → data-type. */
+  key: string;
+  /** Accessible group name, e.g. "Filter by status". */
+  label: string;
+  /** Short visible label shown before the chips, e.g. "Status". */
+  short?: string;
+  options: ReadonlyArray<{ value: string; label: string }>;
+}
+
+interface Props {
+  /** Matches data-filter-list on the target list. */
+  target: string;
+  groups: ReadonlyArray<Group>;
+  search?: boolean;
+  searchLabel?: string;
+  /** Noun for the live count, e.g. "insights". */
+  noun?: string;
+}
+
+const { target, groups, search = false, searchLabel = 'Search', noun = 'items' } = Astro.props;
+---
+
+<div class="filter" data-filter={target} data-noun={noun} hidden>
+  {
+    search && (
+      <div class="filter__search">
+        <label class="visually-hidden" for={`${target}-search`}>
+          {searchLabel}
+        </label>
+        <div class="input-icon">
+          <Icon name="search" />
+          <input class="input" id={`${target}-search`} type="search" placeholder={searchLabel} data-filter-search autocomplete="off" />
+        </div>
+      </div>
+    )
+  }
+  {
+    groups.map((g) => (
+      <div class="filter__group" role="group" aria-label={g.label} data-filter-group={g.key}>
+        {groups.length > 1 && g.short && <span class="filter__label" aria-hidden="true">{g.short}</span>}
+        <button type="button" class="chip" aria-pressed="true" data-value="all">
+          All
+        </button>
+        {g.options.map((o) => (
+          <button type="button" class="chip" aria-pressed="false" data-value={o.value}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    ))
+  }
+  <p class="filter__count" aria-live="polite" data-filter-count></p>
+</div>
+
+<div class="filter-empty" data-filter-empty={target} hidden>
+  <p>No matches. Try another filter or search term.</p>
+  <button type="button" class="btn" data-variant="secondary" data-size="sm" data-filter-reset={target}>Clear filters</button>
+</div>
+
+<style>
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-block-end: var(--space-l);
+  }
+
+  .filter[hidden] {
+    display: none;
+  }
+
+  .filter__search {
+    flex: 1 1 18rem;
+    max-width: 26rem;
+  }
+
+  .filter__search .input {
+    border-radius: var(--radius-full);
+  }
+
+  .filter__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .filter__label {
+    align-self: center;
+    margin-inline-end: var(--space-3xs);
+    color: var(--slate-600);
+    font-size: var(--step-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .filter__group + .filter__group {
+    padding-inline-start: var(--space-s);
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0.4em 1.1em;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--white);
+    color: var(--navy-950);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-semibold);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .chip:hover {
+    border-color: var(--navy-950);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--navy-950);
+    border-color: var(--navy-950);
+    color: var(--white);
+  }
+
+  .chip:focus-visible {
+    border-radius: var(--radius-full);
+  }
+
+  .filter__count {
+    margin-inline-start: auto;
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .filter-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding: var(--space-xl) var(--space-m);
+    border-radius: var(--radius-lg);
+    background: var(--cloud);
+    text-align: center;
+    color: var(--slate-600);
+  }
+
+  .filter-empty[hidden] {
+    display: none;
+  }
+
+  :global([data-filter-list] > [hidden]) {
+    display: none !important;
+  }
+</style>
+
+<script>
+  import { onPageLoad, prefersReducedMotion } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-filter]').forEach((bar) => {
+      if (bar.dataset.bound) return;
+      bar.dataset.bound = 'true';
+      const id = bar.dataset.filter!;
+      const list = document.querySelector<HTMLElement>(`[data-filter-list="${id}"]`);
+      if (!list) return;
+      const items = [...list.children] as HTMLElement[];
+      const groups = [...bar.querySelectorAll<HTMLElement>('[data-filter-group]')];
+      const search = bar.querySelector<HTMLInputElement>('[data-filter-search]');
+      const count = bar.querySelector<HTMLElement>('[data-filter-count]')!;
+      const empty = document.querySelector<HTMLElement>(`[data-filter-empty="${id}"]`);
+      const noun = bar.dataset.noun ?? 'items';
+
+      // Give each item a view-transition name so the grid reflows smoothly.
+      items.forEach((el, i) => el.style.setProperty('view-transition-name', `${id}-item-${i}`));
+
+      const selected = () =>
+        Object.fromEntries(
+          groups.map((g) => [g.dataset.filterGroup!, g.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.value ?? 'all']),
+        );
+
+      let running: { skipTransition(): void } | undefined;
+      const apply = () => {
+        const sel = selected();
+        const q = (search?.value ?? '').trim().toLowerCase();
+        let shown = 0;
+        const run = () => {
+          items.forEach((el) => {
+            const okGroups = Object.entries(sel).every(
+              ([key, val]) => val === 'all' || (el.dataset[key] ?? '').split(' ').includes(val),
+            );
+            const okSearch = !q || (el.dataset.search ?? el.textContent ?? '').toLowerCase().includes(q);
+            const show = okGroups && okSearch;
+            el.hidden = !show;
+            if (show) shown += 1;
+          });
+          count.textContent = `Showing ${shown} of ${items.length} ${noun}`;
+          if (empty) empty.hidden = shown > 0;
+        };
+        // Animate the reflow with a View Transition where supported; a newer
+        // update skips any transition still running so typing never lags.
+        const doc = document as Document & { startViewTransition?: (cb: () => void) => { skipTransition(): void } };
+        running?.skipTransition();
+        if (doc.startViewTransition && !prefersReducedMotion()) running = doc.startViewTransition(run);
+        else run();
+      };
+
+      groups.forEach((g) => {
+        g.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+          b.addEventListener('click', () => {
+            g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            apply();
+          }),
+        );
+      });
+
+      let t: number | undefined;
+      search?.addEventListener('input', () => {
+        window.clearTimeout(t);
+        t = window.setTimeout(apply, 180);
+      });
+
+      document.querySelector(`[data-filter-reset="${id}"]`)?.addEventListener('click', () => {
+        groups.forEach((g) =>
+          g.querySelectorAll<HTMLButtonElement>('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.value === 'all'))),
+        );
+        if (search) search.value = '';
+        apply();
+      });
+
+      bar.hidden = false;
+      count.textContent = `Showing ${items.length} of ${items.length} ${noun}`;
+    });
+  });
+</script>

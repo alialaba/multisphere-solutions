@@ -1,0 +1,211 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import MediaSplit from '@/components/ui/MediaSplit.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import AccordionItem from '@/components/ui/AccordionItem.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import EmptyState from '@/components/site/EmptyState.astro';
+import { photos } from '@/assets/images';
+import { careerTypeLabel, formatDate, getCareers, workModeLabel } from '@/lib/content';
+
+const { open, closed } = await getCareers();
+const typeIcon = { job: 'briefcase', internship: 'graduation-cap', volunteer: 'hand-heart' } as const;
+const mailto = (email: string, title: string) => `mailto:${email}?subject=${encodeURIComponent(`Application: ${title}`)}`;
+
+// TODO: confirm these with the client; drawn from the CREST values and approach.
+const why = [
+  { icon: 'lightbulb', title: 'Meaningful work', text: 'Projects that strengthen institutions and inform decisions.' },
+  { icon: 'users-round', title: 'Multidisciplinary team', text: 'Learn alongside education, research, HR and digital specialists.' },
+  { icon: 'trending-up', title: 'Growth', text: 'Continuous learning is part of our commitment to excellence.' },
+];
+---
+
+<!-- TODO: page intro copy from client; the intro below is the client's menu description. -->
+<BaseLayout title="Careers" description="Employment opportunities, internships and volunteer roles at Multisphere Solutions.">
+  <PageHero title="Careers" intro="Jobs, internships and volunteer opportunities." image={photos.careersWorkspace} />
+
+  <Section aria-labelledby="why-title">
+    <MediaSplit image={photos.serviceDigital} accent="mint">
+      <p class="eyebrow">Work with us</p>
+      <h2 id="why-title">Help turn knowledge into lasting impact</h2>
+      <ul role="list" class="why">
+        {
+          why.map((w) => (
+            <li>
+              <span class="why__icon">
+                <Icon name={w.icon} />
+              </span>
+              <span>
+                <strong>{w.title}</strong>
+                <br />
+                {w.text}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </MediaSplit>
+  </Section>
+
+  <Section surface="alt" aria-labelledby="open-title" id="open-roles">
+    <SectionHeader
+      id="open-title"
+      eyebrow="Open opportunities"
+      title={open.length > 0 ? `${open.length} open ${open.length === 1 ? 'role' : 'roles'}` : 'Current openings'}
+    />
+    {
+      open.length === 0 ? (
+        <EmptyState
+          icon="briefcase"
+          title="No open roles at the moment"
+          text="New jobs, internships and volunteer opportunities will be listed here."
+          linkLabel="Get in touch"
+          linkHref="/contact"
+        />
+      ) : (
+        <Accordion>
+          {open.map((r, i) => (
+            <AccordionItem title={r.data.title} icon={typeIcon[r.data.type]} name="roles" open={i === 0} id={r.id}>
+              <Fragment slot="meta">
+                <Badge tone={r.data.type === 'job' ? 'navy' : 'mint'}>{careerTypeLabel[r.data.type]}</Badge>
+                <Badge tone="cloud" icon="map-pin">{r.data.location}</Badge>
+                <Badge tone="cloud" icon="building">{workModeLabel[r.data.workMode]}</Badge>
+                <Badge tone="warning" icon="calendar">
+                  {r.data.deadline ? `Apply by ${formatDate(r.data.deadline)}` : 'Rolling applications'}
+                </Badge>
+              </Fragment>
+              <div class="role">
+                <p>{r.data.summary}</p>
+                <div class="cluster">
+                  <Button href={`/careers/${r.id}`} variant="secondary" icon="arrow-right">
+                    Full role details
+                  </Button>
+                  {r.data.applyUrl ? (
+                    <Button href={r.data.applyUrl} icon="external-link" rel="noopener">
+                      Apply online
+                    </Button>
+                  ) : (
+                    r.data.applyEmail && (
+                      <Button href={mailto(r.data.applyEmail, r.data.title)} iconStart="mail">
+                        Apply by email
+                      </Button>
+                    )
+                  )}
+                </div>
+              </div>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      )
+    }
+
+    {
+      closed.length > 0 && (
+        <details class="closed">
+          <summary>
+            <Icon name="archive" /> Recently closed ({closed.length})
+          </summary>
+          <ul role="list">
+            {closed.map((r) => (
+              <li>
+                <a href={`/careers/${r.id}`}>{r.data.title}</a>
+                <span>
+                  {careerTypeLabel[r.data.type]} · closed {r.data.deadline && formatDate(r.data.deadline)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+  </Section>
+</BaseLayout>
+
+<style>
+  .why {
+    display: grid;
+    gap: var(--space-s);
+    width: 100%;
+  }
+
+  .why li {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    background: var(--cloud);
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .why strong {
+    color: var(--navy-950);
+    font-size: var(--step-base);
+  }
+
+  .why__icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--emerald-600);
+    color: var(--white);
+  }
+
+  .role {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .role p {
+    max-width: var(--measure);
+    color: var(--slate-600);
+  }
+
+  .closed {
+    margin-block-start: var(--space-l);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .closed summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--touch-target);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .closed ul {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-block: var(--space-xs);
+  }
+
+  .closed li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .closed a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-weight: var(--weight-semibold);
+  }
+</style>

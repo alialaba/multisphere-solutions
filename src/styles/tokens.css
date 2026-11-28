@@ -1,0 +1,269 @@
+/*
+ * Design tokens — Multisphere Solutions (v2, "premium consultancy")
+ * Raw scales → semantic tokens. Components use semantic tokens.
+ * Contrast ratios noted for every pairing intended for text.
+ */
+
+:root {
+  /* ================================================================ Colour: raw */
+
+  /* Navy */
+  --navy-950: #0a1f44; /* Deep navy — dark sections, hero, footer, headings. 16.3:1 on white */
+  --navy-900: #0e2a5c; /* Raised surface on deep navy. White 14:1 */
+  --navy-700: #16336b; /* White 12.2:1 */
+  --navy-500: #3a5487;
+  --navy-300: #a9b8d4; /* Muted text on deep navy, 8.1:1 */
+  --navy-100: #dfe6f2;
+  --navy-50: #eef2f8;
+
+  /* Emerald */
+  --emerald-300: #5eeaa0; /* Accent text on navy-700, 8:1 */
+  --emerald-400: #34d399; /* Accent text on deep navy, 8.5:1 */
+  --emerald-500: #0f9d58; /* Brand emerald — icons, accents, focus. 3.5:1 on white: NOT for text or white-on */
+  --emerald-600: #0b7a44; /* Emerald dark — buttons, green text on white 5.4:1, on cloud 5.0:1 */
+  --emerald-700: #096b3b; /* Button hover, green text on mint. White on it 6.6:1 */
+  --emerald-800: #065530;
+  --mint-200: #c9f2da; /* Mint — highlights, badges, soft backgrounds */
+  --mint-100: #e4f8ec;
+
+  /* Neutrals */
+  --white: #ffffff;
+  --cloud: #f4f7fb; /* Alternate section background */
+  --slate-600: #475569; /* Muted body text, 7.6:1 on white, 7.1:1 on cloud */
+  --slate-400: #7c8ba1; /* Control borders, 3.5:1 on white */
+  --line: #e2e8f0; /* Decorative dividers only */
+
+  /* State */
+  --amber-400: #fbbf24; /* Focus ring on dark */
+  --amber-50: #fff7e6;
+  --amber-800: #8a5a00; /* 5.9:1 on white */
+  --red-50: #fdf0ee;
+  --red-700: #b42318; /* 6.6:1 on white */
+
+  /* ================================================================ Colour: semantic */
+
+  --color-text: var(--navy-950);
+  --color-text-muted: var(--slate-600);
+  --color-heading: var(--navy-950);
+
+  --color-surface: var(--white);
+  --color-surface-alt: var(--cloud);
+  --color-surface-accent: var(--mint-200);
+  --color-surface-inverse: var(--navy-950);
+  --color-surface-inverse-raised: var(--navy-900);
+
+  --color-text-inverse: var(--white);
+  --color-text-inverse-muted: var(--navy-300);
+
+  --color-border: var(--line);
+  --color-border-strong: var(--slate-400);
+  --color-border-inverse: rgb(255 255 255 / 0.14);
+
+  --color-action: var(--emerald-600);
+  --color-action-hover: var(--emerald-700);
+  --color-action-active: var(--emerald-800);
+  --color-action-text: var(--white);
+  --color-action-on-accent: var(--emerald-700);
+  --color-action-on-dark: var(--emerald-400);
+  --color-action-on-dark-hover: var(--emerald-300);
+
+  --color-accent: var(--emerald-500); /* icons, rules, glows — never body text on light */
+
+  --color-link: var(--emerald-600);
+  --color-link-hover: var(--navy-950);
+
+  --color-focus: var(--emerald-500);
+  --color-focus-on-dark: var(--amber-400);
+  --color-selection: var(--mint-200);
+
+  --color-success: var(--emerald-700);
+  --color-success-surface: var(--mint-100);
+  --color-warning: var(--amber-800);
+  --color-warning-surface: var(--amber-50);
+  --color-error: var(--red-700);
+  --color-error-surface: var(--red-50);
+
+  --color-disabled-surface: var(--navy-50);
+  --color-disabled-text: var(--slate-400);
+
+  /* Photo overlays: navy → transparent where text sits on images */
+  --overlay-photo: linear-gradient(180deg, rgb(10 31 68 / 0) 0%, rgb(10 31 68 / 0.55) 55%, rgb(10 31 68 / 0.9) 100%);
+  --overlay-photo-side: linear-gradient(90deg, rgb(10 31 68 / 0.92) 0%, rgb(10 31 68 / 0.7) 45%, rgb(10 31 68 / 0.2) 100%);
+  --overlay-photo-full: linear-gradient(rgb(10 31 68 / 0.78), rgb(10 31 68 / 0.78));
+
+  /* Atmosphere for dark sections: emerald + navy glows, fine dot texture */
+  --glow-emerald: radial-gradient(40rem 30rem at 85% 20%, rgb(15 157 88 / 0.28), transparent 70%);
+  --glow-navy: radial-gradient(36rem 28rem at 10% 90%, rgb(22 51 107 / 0.9), transparent 70%);
+  --texture-dots: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px;
+  --texture-dots-dark: radial-gradient(rgb(10 31 68 / 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px;
+
+  /* ================================================================ Typography */
+
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque Fallback', ui-sans-serif, system-ui,
+    'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Figtree Variable', 'Figtree Fallback', ui-sans-serif, system-ui, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  /* Legacy alias: v1 templates use --font-serif for headings */
+  --font-serif: var(--font-display);
+
+  /*
+   * Fluid scale, 320px → 1440px. Display is deliberately much larger than body
+   * for strong hierarchy. Small steps have fixed floors.
+   */
+  --step-2xs: 0.75rem; /* 12 — legal only */
+  --step-xs: 0.875rem; /* 14 — meta, badges */
+  --step-sm: clamp(0.9375rem, 0.9196rem + 0.0893vw, 1rem); /* 15 → 16 — UI */
+  --step-base: clamp(1.0625rem, 1.0446rem + 0.0893vw, 1.125rem); /* 17 → 18 — body */
+  --step-md: clamp(1.1875rem, 1.1339rem + 0.2679vw, 1.375rem); /* 19 → 22 — lead, h4 */
+  --step-lg: clamp(1.375rem, 1.2679rem + 0.5357vw, 1.75rem); /* 22 → 28 — h3 */
+  --step-xl: clamp(1.875rem, 1.6607rem + 1.0714vw, 2.625rem); /* 30 → 42 — h2 */
+  --step-2xl: clamp(2.25rem, 1.8929rem + 1.7857vw, 3.5rem); /* 36 → 56 — page h1 */
+  --step-3xl: clamp(2.4rem, 1.7857rem + 3.0714vw, 4.55rem); /* 38 → 73 */
+  --step-display: clamp(2.4rem, 1.5821rem + 4.0893vw, 5.5rem); /* 38 → 88 — homepage hero */
+
+  --leading-display: 1.02;
+  --leading-tight: 1.08;
+  --leading-snug: 1.2;
+  --leading-ui: 1.35;
+  --leading-body: 1.6;
+
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  --measure: 65ch;
+  --measure-narrow: 48ch;
+
+  /* ================================================================ Space (fluid) */
+  --space-3xs: clamp(0.25rem, 0.2411rem + 0.0446vw, 0.3125rem);
+  --space-2xs: clamp(0.5rem, 0.4821rem + 0.0893vw, 0.625rem);
+  --space-xs: clamp(0.75rem, 0.7232rem + 0.1339vw, 0.9375rem);
+  --space-s: clamp(1rem, 0.9643rem + 0.1786vw, 1.25rem);
+  --space-m: clamp(1.5rem, 1.4464rem + 0.2679vw, 1.875rem);
+  --space-l: clamp(2rem, 1.9286rem + 0.3571vw, 2.5rem);
+  --space-xl: clamp(3rem, 2.5714rem + 2.1429vw, 4.5rem);
+  --space-2xl: clamp(4rem, 3.2857rem + 3.5714vw, 6.5rem);
+  --space-3xl: clamp(5rem, 3.8571rem + 5.7143vw, 9rem);
+  --space-s-l: clamp(1rem, 0.6429rem + 1.7857vw, 2.5rem);
+  --space-m-xl: clamp(1.5rem, 0.7857rem + 3.5714vw, 4.5rem);
+
+  --gutter: clamp(1rem, 5vw, 3rem);
+
+  /* ================================================================ Containers & breakpoints */
+  --container-narrow: 46rem;
+  --container-default: 76rem;
+  --container-wide: 90rem;
+
+  /* Reference only (media queries can't read custom properties):
+     30em 480 · 48em 768 · 64em 1024 · 80em 1280 · 96em 1536 */
+
+  /* ================================================================ Radius: by role */
+  --radius-xs: 4px; /* tiny marks */
+  --radius-sm: 8px; /* inputs */
+  --radius-md: 16px; /* cards */
+  --radius-lg: 24px; /* media, panels */
+  --radius-xl: 36px; /* large bands */
+  --radius-full: 999px; /* buttons, pills, badges, circles */
+  --radius-round: 50%;
+
+  /* ================================================================ Borders */
+  --border-hairline: 1px solid var(--color-border);
+  --border-strong: 1.5px solid var(--color-border-strong);
+  --border-width-control: 1.5px;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+
+  /* ================================================================ Shadows (navy-tinted) */
+  --shadow-xs: 0 1px 2px rgb(10 31 68 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(10 31 68 / 0.06), 0 4px 12px -2px rgb(10 31 68 / 0.08);
+  --shadow-md: 0 2px 4px rgb(10 31 68 / 0.05), 0 12px 28px -6px rgb(10 31 68 / 0.16);
+  --shadow-lg: 0 4px 8px rgb(10 31 68 / 0.05), 0 28px 56px -12px rgb(10 31 68 / 0.28);
+  --shadow-glow: 0 10px 30px -8px rgb(15 157 88 / 0.55);
+  --shadow-float: var(--shadow-lg);
+
+  /* ================================================================ Z-index */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 450;
+  --z-skip: 500;
+
+  /* ================================================================ Motion */
+  --duration-instant: 100ms;
+  --duration-fast: 180ms;
+  --duration-base: 280ms;
+  --duration-slow: 600ms;
+  --duration-reveal: 700ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --lift: translateY(-4px);
+
+  /* ================================================================ Misc */
+  --header-height: 4.5rem;
+  --touch-target: 44px;
+
+  /* ================================================================ Legacy aliases (v1 templates)
+     Remove once every page is rebuilt on v2 tokens. */
+  --navy-800: var(--navy-950);
+  --navy-600: var(--navy-700);
+  --navy-400: var(--slate-400);
+  --navy-200: var(--navy-300);
+  --green-50: var(--mint-100);
+  --green-100: var(--mint-200);
+  --green-200: var(--mint-200);
+  --green-300: var(--emerald-400);
+  --green-500: var(--emerald-500);
+  --green-600: var(--emerald-600);
+  --green-700: var(--emerald-700);
+  --green-800: var(--emerald-800);
+  --paper: var(--cloud);
+  --shadow-sm-legacy: var(--shadow-sm);
+}
+
+@media (min-width: 64em) {
+  :root {
+    --header-height: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-reveal: 0ms;
+    --lift: none;
+  }
+}
+
+/* Metric-matched fallbacks limit layout shift while web fonts load. */
+@font-face {
+  font-family: 'Bricolage Grotesque Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 102%;
+  ascent-override: 92%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 98%;
+  ascent-override: 96%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}

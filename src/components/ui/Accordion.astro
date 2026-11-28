@@ -1,0 +1,25 @@
+---
+/**
+ * Accordion group built on native <details>/<summary> — keyboard and screen
+ * reader support for free, works without JS. Put <AccordionItem> children
+ * inside. `exclusive` lets only one item be open at a time (native `name`).
+ */
+interface Props {
+  /** Group name; items share it so only one opens at a time. */
+  exclusive?: string;
+  class?: string;
+}
+
+const { exclusive, class: className } = Astro.props;
+---
+
+<div class:list={['accordion', className]} data-accordion={exclusive}>
+  <slot />
+</div>
+
+<style>
+  .accordion {
+    display: grid;
+    gap: var(--space-xs);
+  }
+</style>

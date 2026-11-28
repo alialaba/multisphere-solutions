@@ -1,0 +1,251 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntries, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import Card from '@/components/ui/Card.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+import ReadingProgress from '@/components/site/ReadingProgress.astro';
+import { photos } from '@/assets/images';
+import { services } from '@/config/site';
+import { formatDate, getInsights, insightTypeLabel, isoDate, readingMinutes, serviceTitle } from '@/lib/content';
+import { serviceImage } from '@/lib/serviceImages';
+
+export const getStaticPaths = (async () => {
+  const entries = await getInsights();
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const authors = (await getEntries(d.authors)).filter((a) => a && !a.data.draft);
+const hero = d.cover
+  ? { src: d.cover, alt: d.coverAlt ?? '' }
+  : d.services[0]
+    ? serviceImage[d.services[0]]
+    : photos.insightAnalyst;
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const share = [
+  { label: 'LinkedIn', icon: 'linkedin', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}` },
+  { label: 'X', icon: 'twitter', href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(d.title)}` },
+  { label: 'Email', icon: 'mail', href: `mailto:?subject=${encodeURIComponent(d.title)}&body=${encodeURIComponent(pageUrl)}` },
+];
+
+const related = (await getInsights())
+  .filter((i) => i.id !== entry.id && (i.data.type === d.type || i.data.services.some((s) => d.services.includes(s))))
+  .slice(0, 3);
+---
+
+<BaseLayout title={d.title} description={d.summary} ogType="article">
+  <ReadingProgress />
+  <PageHero title={d.title} intro={d.summary} image={hero} crumbs={[{ label: 'Insights', href: '/insights' }]}>
+    <div class="article-meta">
+      <Badge tone="glass">{insightTypeLabel[d.type]}</Badge>
+      <span><Icon name="calendar" /> <time datetime={isoDate(d.publishDate)}>{formatDate(d.publishDate)}</time></span>
+      <span><Icon name="clock" /> {readingMinutes(entry.body)} min read</span>
+      {
+        authors.length > 0 && (
+          <span>
+            <Icon name="user-round" /> {authors.map((a) => a!.data.name).join(', ')}
+          </span>
+        )
+      }
+    </div>
+  </PageHero>
+
+  <article data-article>
+    <Container size="narrow" class="article">
+      {
+        d.updatedDate && (
+          <p class="article__updated">
+            Updated <time datetime={isoDate(d.updatedDate)}>{formatDate(d.updatedDate)}</time>
+          </p>
+        )
+      }
+      <div class="prose article__prose"><Content /></div>
+
+      {
+        d.attachment && (
+          <aside class="download" aria-label="Download">
+            <IconBadge icon="file-text" size="lg" tone="white" />
+            <div>
+              <p class="download__title">Download the full {insightTypeLabel[d.type].toLowerCase()}</p>
+              <p class="download__text">PDF document</p>
+            </div>
+            <Button href={d.attachment} iconStart="download" download>
+              Download PDF
+            </Button>
+          </aside>
+        )
+      }
+
+      <footer class="article__foot">
+        {
+          d.services.length > 0 && (
+            <div class="cluster">
+              {d.services.map((s) => (
+                <a class="badge" data-tone="cloud" href={`/services/${s}`}>
+                  <Icon name={services.find((x) => x.slug === s)?.icon ?? 'tag'} />
+                  {serviceTitle(s)}
+                </a>
+              ))}
+            </div>
+          )
+        }
+        <div class="share">
+          <span class="share__label">Share</span>
+          {
+            share.map((s) => (
+              <a class="share__link" href={s.href} rel="noopener" target={s.icon === 'mail' ? undefined : '_blank'}>
+                <Icon name={s.icon} label={`Share on ${s.label}`} />
+              </a>
+            ))
+          }
+        </div>
+      </footer>
+    </Container>
+  </article>
+
+  {
+    related.length > 0 && (
+      <Section surface="alt" aria-labelledby="related-title">
+        <SectionHeader id="related-title" title="Keep reading" action={{ label: 'All insights', href: '/insights' }} />
+        <div class="related">
+          {related.map((i) => (
+            <Card
+              title={i.data.title}
+              href={`/insights/${i.id}`}
+              image={i.data.cover ? { src: i.data.cover, alt: i.data.coverAlt ?? '' } : i.data.services[0] ? serviceImage[i.data.services[0]] : photos.insightAnalyst}
+              badge={insightTypeLabel[i.data.type]}
+              meta={[formatDate(i.data.publishDate)]}
+            />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-m);
+    margin-block-start: var(--space-m);
+    color: var(--navy-100);
+    font-size: var(--step-sm);
+  }
+
+  .article-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .article-meta :global(svg) {
+    color: var(--emerald-400);
+  }
+
+  :global(.article) {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  .article__updated {
+    margin-block-end: var(--space-m);
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .article__prose {
+    max-width: none;
+    font-size: var(--step-base);
+  }
+
+  .download {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-block-start: var(--space-xl);
+    padding: var(--space-m);
+    border-radius: var(--radius-lg);
+    background: var(--mint-100);
+  }
+
+  .download > div {
+    flex: 1 1 12rem;
+  }
+
+  .download__title {
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-bold);
+  }
+
+  .download__text {
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .article__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--border-hairline);
+  }
+
+  .article__foot .badge {
+    min-height: var(--touch-target);
+    text-decoration: none;
+  }
+
+  .share {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .share__label {
+    margin-inline-end: var(--space-2xs);
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .share__link {
+    display: inline-grid;
+    place-items: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border-radius: 50%;
+    background: var(--cloud);
+    color: var(--navy-950);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .share__link:hover {
+    background: var(--emerald-600);
+    color: var(--white);
+  }
+
+  .related {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+</style>

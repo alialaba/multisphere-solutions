@@ -1,0 +1,346 @@
+---
+/**
+ * Accessible carousel built on native horizontal scroll-snap (so touch swipe
+ * and trackpads work without JS), enhanced with arrows, dots and optional
+ * autoplay.
+ *
+ * Usage: pass <li class="carousel__slide"> children in the default slot.
+ * - Autoplay pauses on hover, focus, touch and when off-screen; has a pause
+ *   button; never runs with prefers-reduced-motion.
+ * - Each slide gets role=group + "n of N" label.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+  /** Slides visible at once on wide screens (1 = full-width). */
+  perView?: 1 | 2 | 3;
+  autoplay?: boolean;
+  /** Autoplay interval in ms. */
+  interval?: number;
+  /** Visual tone for controls. */
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { label, perView = 1, autoplay = false, interval = 6000, tone = 'light', class: className } = Astro.props;
+---
+
+<section
+  class:list={['carousel', className]}
+  aria-roledescription="carousel"
+  aria-label={label}
+  data-carousel
+  data-autoplay={autoplay ? interval : undefined}
+  data-tone={tone}
+  style={`--per-view: ${perView}`}
+>
+  <ul role="list" class="carousel__track" data-carousel-track tabindex="0" aria-label={`${label}, scrollable`}>
+    <slot />
+  </ul>
+
+  <div class="carousel__controls" data-carousel-controls hidden>
+    <button type="button" class="carousel__btn" data-carousel-prev>
+      <Icon name="arrow-left" size="1.25rem" /><span class="visually-hidden">Previous slide</span>
+    </button>
+    <div class="carousel__dots" data-carousel-dots></div>
+    <button type="button" class="carousel__btn" data-carousel-next>
+      <Icon name="arrow-right" size="1.25rem" /><span class="visually-hidden">Next slide</span>
+    </button>
+    {
+      autoplay && (
+        <button type="button" class="carousel__btn carousel__play" data-carousel-play aria-pressed="false">
+          <span class="carousel__icon-pause"><Icon name="pause" size="1.1rem" /></span>
+          <span class="carousel__icon-play"><Icon name="play" size="1.1rem" /></span>
+          <span class="visually-hidden" data-carousel-play-label>Pause automatic slides</span>
+        </button>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .carousel {
+    --gap: var(--space-m);
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .carousel__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--pv) - 1) * var(--gap)) / var(--pv));
+    gap: var(--gap);
+    margin: 0;
+    padding: 4px 4px var(--space-2xs);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    --pv: 1;
+  }
+
+  .carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Peek the next slide on small screens to signal swipe */
+  @media (max-width: 47.99em) {
+    .carousel__track {
+      grid-auto-columns: 86%;
+    }
+  }
+
+  @media (min-width: 48em) {
+    .carousel__track {
+      --pv: min(var(--per-view), 2);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .carousel__track {
+      --pv: var(--per-view);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carousel__track {
+      scroll-behavior: auto;
+    }
+  }
+
+  .carousel__track:focus-visible {
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+
+  .carousel__track > :global(*) {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  .carousel__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .carousel__controls[hidden] {
+    display: none;
+  }
+
+  .carousel__btn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .carousel__btn:hover:not(:disabled) {
+    background: var(--navy-950);
+    border-color: var(--navy-950);
+    color: var(--white);
+  }
+
+  .carousel__btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .carousel__dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-inline: auto;
+  }
+
+  .carousel__dots :global(button) {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .carousel__dots :global(button)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--slate-400);
+    transition:
+      width var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
+  }
+
+  .carousel__dots :global(button[aria-current='true'])::before {
+    width: 24px;
+    background: var(--emerald-600);
+  }
+
+  .carousel__icon-play,
+  .carousel[data-paused] .carousel__icon-pause {
+    display: none;
+  }
+
+  .carousel[data-paused] .carousel__icon-play,
+  .carousel__icon-pause {
+    display: inline-flex;
+  }
+
+  /* Dark tone */
+  .carousel[data-tone='dark'] .carousel__btn {
+    border-color: rgb(255 255 255 / 0.35);
+    color: var(--white);
+  }
+
+  .carousel[data-tone='dark'] .carousel__btn:hover:not(:disabled) {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--navy-950);
+  }
+
+  .carousel[data-tone='dark'] .carousel__dots :global(button)::before {
+    background: rgb(255 255 255 / 0.35);
+  }
+
+  .carousel[data-tone='dark'] .carousel__dots :global(button[aria-current='true'])::before {
+    background: var(--emerald-400);
+  }
+</style>
+
+<script>
+  import { onPageLoad, once, pageSignal, prefersReducedMotion } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+      if (!once(root)) return;
+      const track = root.querySelector<HTMLElement>('[data-carousel-track]')!;
+      const slides = [...track.children] as HTMLElement[];
+      if (slides.length < 2) return;
+
+      const controls = root.querySelector<HTMLElement>('[data-carousel-controls]')!;
+      const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]')!;
+      const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]')!;
+      const dotsWrap = root.querySelector<HTMLElement>('[data-carousel-dots]')!;
+      const playBtn = root.querySelector<HTMLButtonElement>('[data-carousel-play]');
+      const playLabel = root.querySelector<HTMLElement>('[data-carousel-play-label]');
+      controls.hidden = false;
+
+      let timer: number | undefined;
+      slides.forEach((s, i) => {
+        s.setAttribute('role', 'group');
+        s.setAttribute('aria-roledescription', 'slide');
+        s.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
+      });
+
+      // How many slides fit in view (depends on breakpoint).
+      const perView = () => Math.max(1, Math.round(track.clientWidth / slides[0].getBoundingClientRect().width));
+      const pages = () => Math.max(1, slides.length - perView() + 1);
+      let current = 0;
+
+      const renderDots = () => {
+        dotsWrap.replaceChildren(
+          ...Array.from({ length: pages() }, (_, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('aria-label', `Go to slide ${i + 1}`);
+            b.addEventListener('click', () => go(i));
+            return b;
+          }),
+        );
+        update();
+      };
+
+      const update = () => {
+        [...dotsWrap.children].forEach((d, i) => d.setAttribute('aria-current', String(i === current)));
+        prev.disabled = current === 0;
+        next.disabled = current >= pages() - 1;
+      };
+
+      const go = (i: number) => {
+        current = Math.max(0, Math.min(i, pages() - 1));
+        track.scrollTo({ left: slides[current].offsetLeft - slides[0].offsetLeft, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        update();
+      };
+
+      prev.addEventListener('click', () => go(current - 1));
+      next.addEventListener('click', () => go(current + 1));
+
+      // Keep state in sync with manual swiping/scrolling.
+      let scrollTimer: number | undefined;
+      track.addEventListener('scroll', () => {
+        window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          const w = slides[1].offsetLeft - slides[0].offsetLeft;
+          current = Math.round(track.scrollLeft / w);
+          update();
+        }, 80);
+      });
+
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+      });
+
+      let resizeTimer: number | undefined;
+      const signal = pageSignal();
+      window.addEventListener(
+        'resize',
+        () => {
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(renderDots, 150);
+        },
+        { signal },
+      );
+      signal.addEventListener('abort', () => window.clearInterval(timer));
+      renderDots();
+
+      /* ---------------- Autoplay */
+      const interval = Number(root.dataset.autoplay);
+      if (!interval || prefersReducedMotion()) {
+        if (playBtn) playBtn.hidden = true;
+        return;
+      }
+
+      let userPaused = false;
+      let hovering = false;
+      let visible = false;
+
+      const tick = () => go(current >= pages() - 1 ? 0 : current + 1);
+      const sync = () => {
+        window.clearInterval(timer);
+        if (!userPaused && !hovering && visible) timer = window.setInterval(tick, interval);
+      };
+
+      root.addEventListener('pointerenter', () => { hovering = true; sync(); });
+      root.addEventListener('pointerleave', () => { hovering = false; sync(); });
+      root.addEventListener('focusin', () => { hovering = true; sync(); });
+      root.addEventListener('focusout', (e) => {
+        if (!root.contains(e.relatedTarget as Node)) { hovering = false; sync(); }
+      });
+      track.addEventListener('touchstart', () => { userPaused = true; root.setAttribute('data-paused', ''); sync(); }, { passive: true });
+
+      playBtn?.addEventListener('click', () => {
+        userPaused = !userPaused;
+        root.toggleAttribute('data-paused', userPaused);
+        playBtn.setAttribute('aria-pressed', String(userPaused));
+        if (playLabel) playLabel.textContent = userPaused ? 'Play automatic slides' : 'Pause automatic slides';
+        sync();
+      });
+
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.4 }).observe(root);
+    });
+  });
+</script>

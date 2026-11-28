@@ -1,0 +1,57 @@
+---
+/** Thin progress bar at the top of the viewport tracking how far through [data-article] the reader is. */
+---
+
+<div class="reading-progress" aria-hidden="true"><span data-reading-bar></span></div>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    height: 4px;
+    pointer-events: none;
+  }
+
+  .reading-progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald-600), var(--emerald-400));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+</style>
+
+<script>
+  import { onPageLoad, pageSignal } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    const bar = document.querySelector<HTMLElement>('[data-reading-bar]');
+    const article = document.querySelector<HTMLElement>('[data-article]');
+    if (!bar || !article) return;
+    const signal = pageSignal();
+    let ticking = false;
+    const update = () => {
+      const r = article.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      // Articles shorter than the viewport don't need a progress bar.
+      bar.parentElement!.hidden = total <= 0;
+      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+      bar.style.transform = `scaleX(${p})`;
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true, signal },
+    );
+    window.addEventListener('resize', update, { signal });
+    update();
+  });
+</script>

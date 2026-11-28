@@ -1,0 +1,982 @@
+---
+/**
+ * Site header (v2).
+ *
+ * States
+ * - Over a dark hero (main's first child has [data-hero]) and at the top of the
+ *   page: transparent, white text. Detected in CSS with :has(), no JS needed.
+ * - Scrolled: solid white with blur and shadow.
+ * - Scrolling down hides it; scrolling up (or focusing inside it) brings it back.
+ *
+ * Navigation
+ * - Desktop (≥75em): About dropdown + Services mega-menu (disclosure buttons:
+ *   click/Enter/Space toggles, hover intent with a mouse, Escape closes and
+ *   returns focus, clicking outside closes). Without JS they open on
+ *   hover/focus-within.
+ * - Small screens: full-screen menu with staggered links, focus trap, Escape,
+ *   inert page behind. Without JS the toggle links to the footer navigation.
+ */
+import { Image } from 'astro:assets';
+import Logo from './Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+import { nav, services, site, telHref } from '@/config/site';
+import { photos } from '@/assets/images';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href;
+const inSection = (href: string) => href !== '/' && (path === href || path.startsWith(`${href}/`));
+
+const about = nav.find((n) => n.label === 'About')!;
+const plain = nav.filter((n) => !n.children && n.href !== '/services');
+const { email, phones } = site.contact;
+---
+
+<header class="site-header" data-site-header>
+  <div class="container site-header__bar" data-size="wide">
+    <a class="site-header__logo" href="/" aria-label={`${site.name}, home`}>
+      <Logo />
+    </a>
+
+    <!-- ============================================================ Desktop navigation -->
+    <nav class="desk-nav" aria-label="Main">
+      <ul role="list" class="desk-nav__list">
+        <!-- About dropdown -->
+        <li class="desk-nav__item" data-menu>
+          <button
+            type="button"
+            class:list={['desk-nav__link', { 'is-active': inSection('/about') }]}
+            aria-expanded="false"
+            aria-controls="menu-about"
+            data-menu-trigger
+          >
+            About <Icon name="chevron-down" class="desk-nav__chev" />
+          </button>
+          <div class="dropdown" id="menu-about" data-menu-panel>
+            <ul role="list" class="dropdown__list">
+              {
+                about.children!.map((c) => (
+                  <li>
+                    <a class="menu-link" href={c.href} aria-current={isCurrent(c.href) ? 'page' : undefined}>
+                      <IconBadge icon={c.icon!} size="sm" />
+                      <span class="menu-link__text">
+                        <span class="menu-link__title">{c.label}</span>
+                        <span class="menu-link__desc">{c.description}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </li>
+
+        <!-- Services mega-menu -->
+        <li class="desk-nav__item desk-nav__item--mega" data-menu>
+          <button
+            type="button"
+            class:list={['desk-nav__link', { 'is-active': inSection('/services') }]}
+            aria-expanded="false"
+            aria-controls="menu-services"
+            data-menu-trigger
+          >
+            Services <Icon name="chevron-down" class="desk-nav__chev" />
+          </button>
+          <div class="mega" id="menu-services" data-menu-panel>
+            <div class="container mega__inner" data-size="wide">
+              <div class="mega__main">
+                <p class="mega__label">Our five service areas</p>
+                <ul role="list" class="mega__grid">
+                  {
+                    services.map((s) => (
+                      <li>
+                        <a
+                          class="menu-link"
+                          href={`/services/${s.slug}`}
+                          aria-current={isCurrent(`/services/${s.slug}`) ? 'page' : undefined}
+                        >
+                          <IconBadge icon={s.icon} />
+                          <span class="menu-link__text">
+                            <span class="menu-link__title">{s.title}</span>
+                            <span class="menu-link__desc">{s.tagline}</span>
+                          </span>
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+                <a class="text-link mega__all" href="/services">
+                  View all services <Icon name="arrow-right" />
+                </a>
+              </div>
+              <aside class="mega__promo" data-surface="inverse" aria-label="Get in touch">
+                <Image src={photos.serviceTraining.src} alt="" widths={[320, 480]} sizes="20rem" class="mega__promo-img" />
+                <div class="mega__promo-body">
+                  <p class="mega__promo-title">Not sure where to start?</p>
+                  <p class="mega__promo-text">Tell us about your goals and we’ll suggest the right mix of support.</p>
+                  <a class="btn" data-variant="on-dark" data-size="sm" href="/contact">
+                    Talk to us <Icon name="arrow-right" class="btn__icon-end" />
+                  </a>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </li>
+
+        {
+          plain.map((item) => (
+            <li class="desk-nav__item">
+              <a
+                class:list={['desk-nav__link', { 'is-active': inSection(item.href) }]}
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="btn header-cta" href="/contact" aria-current={isCurrent('/contact') ? 'page' : undefined}>
+        Contact us <Icon name="arrow-right" class="btn__icon-end" />
+      </a>
+
+      <!-- No-JS fallback: jump to the footer navigation -->
+      <a class="menu-toggle menu-toggle--nojs" href="#footer-nav">
+        <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Menu</span>
+      </a>
+      <button type="button" class="menu-toggle menu-toggle--js" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="menu-toggle__label">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================ Mobile menu -->
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu data-surface="inverse">
+    <div class="container mobile-menu__inner">
+      <nav aria-label="Main">
+        <ul role="list" class="mm-list">
+          <li class="mm-item">
+            <details class="mm-group" name="mm">
+              <summary class="mm-link">About <Icon name="chevron-down" class="mm-chev" /></summary>
+              <ul role="list" class="mm-sub">
+                {
+                  about.children!.map((c) => (
+                    <li>
+                      <a href={c.href} aria-current={isCurrent(c.href) ? 'page' : undefined}>
+                        <Icon name={c.icon!} /> {c.label}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </details>
+          </li>
+          <li class="mm-item">
+            <details class="mm-group" name="mm">
+              <summary class="mm-link">Services <Icon name="chevron-down" class="mm-chev" /></summary>
+              <ul role="list" class="mm-sub">
+                <li>
+                  <a href="/services" aria-current={isCurrent('/services') ? 'page' : undefined}>
+                    <Icon name="layers" /> All services
+                  </a>
+                </li>
+                {
+                  services.map((s) => (
+                    <li>
+                      <a href={`/services/${s.slug}`} aria-current={isCurrent(`/services/${s.slug}`) ? 'page' : undefined}>
+                        <Icon name={s.icon} /> {s.title}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </details>
+          </li>
+          {
+            plain.map((item) => (
+              <li class="mm-item">
+                <a class="mm-link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="mm-foot mm-item">
+        <a class="btn" data-variant="on-dark" data-block href="/contact">
+          Contact us <Icon name="arrow-right" class="btn__icon-end" />
+        </a>
+        {
+          (email || phones.length > 0) && (
+            <ul role="list" class="mm-contact">
+              {email && <li><Icon name="mail" /><a href={`mailto:${email}`}>{email}</a></li>}
+              {phones.map((ph) => <li><Icon name="phone" /><a href={telHref(ph)}>{ph}</a></li>)}
+            </ul>
+          )
+        }
+        <p class="mm-tagline">{site.tagline}</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* ================================================================ Bar + states */
+
+  .site-header {
+    --h-bg: rgb(255 255 255 / 0.88);
+    --h-fg: var(--navy-950);
+    --h-fg-muted: var(--slate-600);
+    --h-shadow: var(--shadow-sm);
+    --h-blur: blur(14px) saturate(1.4);
+    --h-focus: var(--color-focus);
+
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--z-sticky);
+    color: var(--h-fg);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  /* Bar background lives on a pseudo-element so the mobile menu isn't blurred twice */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: var(--header-height);
+    background: var(--h-bg);
+    box-shadow: var(--h-shadow);
+    backdrop-filter: var(--h-blur);
+    -webkit-backdrop-filter: var(--h-blur);
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .site-header :focus-visible {
+    outline-color: var(--h-focus);
+  }
+
+  /* Transparent over a dark hero, while at the top and nothing is open */
+  :global(body:has(main > [data-hero]:first-child)) .site-header:not([data-scrolled], [data-open], [data-menu-open]) {
+    --h-bg: transparent;
+    --h-fg: var(--white);
+    --h-fg-muted: var(--navy-100);
+    --h-shadow: none;
+    --h-blur: none;
+    --h-focus: var(--color-focus-on-dark);
+  }
+
+  /* Mobile menu open: header joins the dark overlay */
+  .site-header[data-menu-open] {
+    --h-bg: transparent;
+    --h-fg: var(--white);
+    --h-fg-muted: var(--navy-100);
+    --h-shadow: none;
+    --h-blur: none;
+    --h-focus: var(--color-focus-on-dark);
+  }
+
+  .site-header[data-scrolled] {
+    --h-shadow: var(--shadow-md);
+  }
+
+  .site-header[data-hidden]:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+
+  /* Without JS the header scrolls away with the page instead of floating */
+  :global(html:not(.js)) .site-header {
+    position: absolute;
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    height: var(--header-height);
+  }
+
+  .site-header__logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--h-fg);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    position: relative;
+    z-index: 2;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ================================================================ Header CTA */
+
+  .header-cta {
+    display: none;
+  }
+
+  @media (min-width: 40em) {
+    .header-cta {
+      display: inline-flex;
+    }
+  }
+
+  :global(body:has(main > [data-hero]:first-child)) .site-header:not([data-scrolled], [data-open], [data-menu-open]) .header-cta,
+  .site-header[data-menu-open] .header-cta {
+    --btn-bg: var(--white);
+    --btn-fg: var(--navy-950);
+    --btn-border: var(--white);
+    --btn-bg-hover: var(--mint-200);
+    --btn-fg-hover: var(--navy-950);
+    --btn-border-hover: var(--mint-200);
+  }
+
+  .site-header[data-menu-open] .header-cta {
+    display: none;
+  }
+
+  /* ================================================================ Menu toggle */
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    min-height: var(--touch-target);
+    padding-inline: 0.9em 1.05em;
+    border: 1.5px solid currentColor;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--h-fg);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .menu-toggle--js {
+    display: none;
+  }
+
+  :global(html.js) .menu-toggle--js {
+    display: inline-flex;
+  }
+
+  :global(html.js) .menu-toggle--nojs {
+    display: none;
+  }
+
+  .burger {
+    position: relative;
+    display: inline-block;
+    width: 1.1rem;
+    height: 0.8rem;
+  }
+
+  .burger i {
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out),
+      top var(--duration-base) var(--ease-out);
+  }
+
+  .burger i:nth-child(1) {
+    top: 0;
+  }
+
+  .burger i:nth-child(2) {
+    top: calc(50% - 1px);
+  }
+
+  .burger i:nth-child(3) {
+    top: calc(100% - 2px);
+  }
+
+  .menu-toggle[aria-expanded='true'] .burger i:nth-child(1) {
+    top: calc(50% - 1px);
+    transform: rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .burger i:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-toggle[aria-expanded='true'] .burger i:nth-child(3) {
+    top: calc(50% - 1px);
+    transform: rotate(-45deg);
+  }
+
+  /* ================================================================ Desktop nav */
+
+  .desk-nav {
+    display: none;
+  }
+
+  @media (min-width: 75em) {
+    .desk-nav {
+      display: block;
+    }
+
+    .menu-toggle,
+    :global(html.js) .menu-toggle--js {
+      display: none;
+    }
+  }
+
+  .desk-nav__list {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.25rem, -0.5rem + 1vw, 0.75rem);
+  }
+
+  .desk-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--touch-target);
+    padding: 0 0.7em;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--h-fg);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .desk-nav__link:hover,
+  .desk-nav__link[aria-expanded='true'] {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  /* Active section: emerald dot under the label */
+  .desk-nav__link.is-active::after,
+  .desk-nav__link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0.35rem;
+    inset-inline-start: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    translate: -50% 0;
+  }
+
+  .desk-nav__link :global(.desk-nav__chev) {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .desk-nav__link[aria-expanded='true'] :global(.desk-nav__chev) {
+    transform: rotate(180deg);
+  }
+
+  .desk-nav__item {
+    position: relative;
+  }
+
+  .desk-nav__item--mega {
+    position: static;
+  }
+
+  /* Panels: hidden with visibility so they leave the tab order, animated in */
+  [data-menu-panel] {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+  }
+
+  [data-menu][data-open] > [data-menu-panel],
+  :global(html:not(.js)) [data-menu]:is(:hover, :focus-within) > [data-menu-panel] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+
+  .dropdown {
+    position: absolute;
+    inset-block-start: calc(100% + 0.6rem);
+    inset-inline-start: -0.5rem;
+    z-index: var(--z-dropdown);
+    width: 21rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line);
+    color: var(--navy-950);
+  }
+
+  .mega {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--header-height) - 0.25rem);
+    z-index: var(--z-dropdown);
+    color: var(--navy-950);
+  }
+
+  .mega__inner {
+    display: grid;
+    grid-template-columns: 1fr 19rem;
+    gap: var(--space-m);
+    padding: var(--space-m);
+    border-radius: var(--radius-xl);
+    background: var(--white);
+    box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line);
+  }
+
+  .mega__label {
+    margin-block-end: var(--space-xs);
+    padding-inline: 0.75rem;
+    color: var(--slate-600);
+    font-size: var(--step-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .mega__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem var(--space-xs);
+  }
+
+  .mega__all {
+    margin-block-start: var(--space-2xs);
+    margin-inline-start: 0.75rem;
+  }
+
+  .menu-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0.7rem 0.75rem;
+    border-radius: var(--radius-md);
+    color: var(--navy-950);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .menu-link:hover,
+  .menu-link[aria-current='page'] {
+    background: var(--cloud);
+  }
+
+  .menu-link:hover :global(.icon-badge) {
+    background: var(--emerald-600);
+    color: var(--white);
+  }
+
+  .menu-link__text {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .menu-link__title {
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+  }
+
+  .menu-link__desc {
+    color: var(--slate-600);
+    font-size: var(--step-xs);
+    line-height: 1.4;
+  }
+
+  .mega__promo {
+    position: relative;
+    display: grid;
+    align-content: end;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    isolation: isolate;
+    min-height: 16rem;
+  }
+
+  .mega__promo :global(.mega__promo-img) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mega__promo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--overlay-photo);
+  }
+
+  .mega__promo-body {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+    padding: var(--space-m);
+  }
+
+  .mega__promo-title {
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+  }
+
+  .mega__promo-text {
+    color: var(--navy-100);
+    font-size: var(--step-xs);
+    margin-block-end: var(--space-2xs);
+  }
+
+  /* ================================================================ Mobile menu */
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    padding-block: calc(var(--header-height) + var(--space-s)) var(--space-l);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--texture-dots), var(--glow-emerald), var(--glow-navy), var(--navy-950);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .site-header[data-menu-open] .mobile-menu {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  @media (min-width: 75em) {
+    .mobile-menu {
+      display: none;
+    }
+  }
+
+  .mobile-menu__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-l);
+  }
+
+  .mm-list {
+    display: grid;
+  }
+
+  .mm-item {
+    border-block-end: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  /* Staggered entrance */
+  @media (prefers-reduced-motion: no-preference) {
+    .mm-item {
+      opacity: 0;
+      translate: 0 14px;
+      transition:
+        opacity 420ms var(--ease-out),
+        translate 420ms var(--ease-out);
+    }
+
+    .site-header[data-menu-open] .mm-item {
+      opacity: 1;
+      translate: 0 0;
+      transition-delay: calc(80ms + var(--i, 0) * 45ms);
+    }
+  }
+
+  .mm-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.6rem;
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .mm-link::-webkit-details-marker {
+    display: none;
+  }
+
+  .mm-link[aria-current='page'] {
+    color: var(--emerald-400);
+  }
+
+  .mm-link :global(.mm-chev) {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--emerald-400);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .mm-group[open] :global(.mm-chev) {
+    transform: rotate(180deg);
+  }
+
+  .mm-sub {
+    display: grid;
+    padding-block-end: var(--space-s);
+  }
+
+  .mm-sub a {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    min-height: var(--touch-target);
+    color: var(--navy-100);
+    font-size: var(--step-base);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .mm-sub a :global(svg) {
+    flex-shrink: 0;
+    color: var(--emerald-400);
+  }
+
+  .mm-sub a:hover,
+  .mm-sub a[aria-current='page'] {
+    color: var(--white);
+  }
+
+  .mm-foot {
+    display: grid;
+    gap: var(--space-s);
+    border: 0;
+  }
+
+  .mm-contact {
+    display: grid;
+    gap: var(--space-3xs);
+    font-size: var(--step-sm);
+  }
+
+  .mm-contact li {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    color: var(--emerald-400);
+  }
+
+  .mm-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--white);
+  }
+
+  .mm-tagline {
+    color: var(--navy-300);
+    font-size: var(--step-sm);
+  }
+</style>
+
+<script>
+  import { onPageLoad, pageSignal } from '@/scripts/lifecycle';
+
+  const DESKTOP = '(min-width: 75em)';
+
+  onPageLoad(() => {
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    if (!header) return;
+    const signal = pageSignal();
+    const desktop = window.matchMedia(DESKTOP);
+
+    /* ------------------------------------------------------------ Scroll states */
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      header.toggleAttribute('data-scrolled', y > 8);
+      const busy = header.hasAttribute('data-open') || header.hasAttribute('data-menu-open');
+      if (!busy) {
+        if (y > lastY + 4 && y > 200) header.setAttribute('data-hidden', '');
+        else if (y < lastY - 4 || y <= 200) header.removeAttribute('data-hidden');
+      }
+      lastY = y;
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true, signal },
+    );
+    update();
+
+    /* ------------------------------------------------------------ Desktop disclosures */
+    const menus = [...header.querySelectorAll<HTMLElement>('[data-menu]')];
+    const triggerOf = (m: HTMLElement) => m.querySelector<HTMLButtonElement>('[data-menu-trigger]')!;
+
+    const setMenu = (menu: HTMLElement, open: boolean) => {
+      triggerOf(menu).setAttribute('aria-expanded', String(open));
+      menu.toggleAttribute('data-open', open);
+      header.toggleAttribute('data-open', menus.some((m) => m.hasAttribute('data-open')));
+    };
+    const closeAll = (except?: HTMLElement) => menus.forEach((m) => m !== except && setMenu(m, false));
+
+    menus.forEach((menu) => {
+      const trigger = triggerOf(menu);
+      let timer: number | undefined;
+
+      trigger.addEventListener('click', () => {
+        const open = !menu.hasAttribute('data-open');
+        closeAll(menu);
+        setMenu(menu, open);
+      });
+
+      menu.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || !desktop.matches) return;
+        window.clearTimeout(timer);
+        closeAll(menu);
+        setMenu(menu, true);
+      });
+      menu.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse' || !desktop.matches) return;
+        timer = window.setTimeout(() => setMenu(menu, false), 220);
+      });
+
+      menu.addEventListener('focusout', (e) => {
+        if (!menu.contains(e.relatedTarget as Node | null)) setMenu(menu, false);
+      });
+
+      menu.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu.hasAttribute('data-open')) {
+          e.stopPropagation();
+          setMenu(menu, false);
+          trigger.focus();
+        }
+      });
+    });
+
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (!header.contains(e.target as Node)) closeAll();
+      },
+      { signal },
+    );
+
+    /* ------------------------------------------------------------ Mobile menu */
+    const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+    const label = toggle.querySelector('.menu-toggle__label')!;
+    const panel = header.querySelector<HTMLElement>('[data-mobile-menu]')!;
+
+    panel.querySelectorAll<HTMLElement>('.mm-item').forEach((el, i) => el.style.setProperty('--i', String(i)));
+
+    const outside = () =>
+      [...document.body.children].filter(
+        (el): el is HTMLElement => el instanceof HTMLElement && el !== header && el.tagName !== 'SCRIPT',
+      );
+    const focusables = () =>
+      [...header.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary')].filter(
+        (el) => el.offsetParent !== null && !el.closest('.desk-nav'),
+      );
+
+    const setMobile = (open: boolean, { restoreFocus = true } = {}) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close' : 'Menu';
+      header.toggleAttribute('data-menu-open', open);
+      header.removeAttribute('data-hidden');
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      outside().forEach((el) => (el.inert = open));
+      if (open) {
+        // Wait for visibility to apply before moving focus.
+        requestAnimationFrame(() => panel.querySelector<HTMLElement>('.mm-link')?.focus());
+      } else if (restoreFocus) {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => setMobile(!header.hasAttribute('data-menu-open')));
+
+    header.addEventListener('keydown', (e) => {
+      if (!header.hasAttribute('data-menu-open')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobile(false);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const items = focusables();
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    desktop.addEventListener(
+      'change',
+      (e) => {
+        if (e.matches && header.hasAttribute('data-menu-open')) setMobile(false, { restoreFocus: false });
+        closeAll();
+      },
+      { signal },
+    );
+
+    // Leaving the page (view transition) must release scroll lock and inert.
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        document.documentElement.style.overflow = '';
+      },
+      { signal },
+    );
+  });
+</script>

@@ -1,0 +1,234 @@
+---
+/**
+ * Tabs (WAI-ARIA pattern): arrow keys move between tabs, Home/End jump,
+ * automatic activation. Panels are named slots matching each tab id.
+ * Without JS every panel is shown in sequence, with its label as a heading.
+ */
+import Icon from './Icon.astro';
+
+interface Tab {
+  id: string;
+  label: string;
+  icon?: string;
+}
+
+interface Props {
+  tabs: Tab[];
+  /** Accessible name for the tab list. */
+  label: string;
+  /** Tab list layout: horizontal row or vertical column (desktop). */
+  orientation?: 'horizontal' | 'vertical';
+  class?: string;
+}
+
+const { tabs, label, orientation = 'horizontal', class: className } = Astro.props;
+const uid = `tabs-${Math.random().toString(36).slice(2, 8)}`;
+const panels = await Promise.all(tabs.map((t) => Astro.slots.render(t.id)));
+---
+
+<div class:list={['tabs', className]} data-tabs data-orientation={orientation}>
+  <div class="tabs__list" role="tablist" aria-label={label} aria-orientation={orientation} hidden data-tablist>
+    {
+      tabs.map((t, i) => (
+        <button
+          type="button"
+          role="tab"
+          class="tabs__tab"
+          id={`${uid}-tab-${t.id}`}
+          aria-controls={`${uid}-panel-${t.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {t.icon && <Icon name={t.icon} size="1.25rem" />}
+          <span>{t.label}</span>
+        </button>
+      ))
+    }
+  </div>
+  <div class="tabs__panels">
+    {
+      tabs.map((t, i) => (
+        <div
+          class="tabs__panel"
+          role="tabpanel"
+          id={`${uid}-panel-${t.id}`}
+          aria-labelledby={`${uid}-tab-${t.id}`}
+          tabindex="0"
+          data-panel
+          data-initial-hidden={i === 0 ? undefined : ''}
+        >
+          <p class="tabs__nojs-label">{t.label}</p>
+          <Fragment set:html={panels[i]} />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .tabs {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .tabs__list {
+    display: flex;
+    gap: var(--space-2xs);
+    padding: 0.35rem;
+    overflow-x: auto;
+    border-radius: var(--radius-full);
+    background: var(--cloud);
+    scrollbar-width: none;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .tabs__list:not([hidden]) {
+    display: flex;
+  }
+
+  .tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-shrink: 0;
+    min-height: var(--touch-target);
+    padding: 0.5em 1.1em;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .tabs__tab:hover {
+    color: var(--color-text);
+  }
+
+  .tabs__tab[aria-selected='true'] {
+    background: var(--white);
+    color: var(--navy-950);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tabs__tab[aria-selected='true'] :global(svg) {
+    color: var(--emerald-600);
+  }
+
+  .tabs__tab:focus-visible {
+    border-radius: var(--radius-full);
+    outline-offset: -2px;
+  }
+
+  .tabs__panel:focus-visible {
+    border-radius: var(--radius-md);
+  }
+
+  /* With JS: only the active panel shows, with a soft entrance */
+  :global(html.js) [data-tabs].is-ready .tabs__panel[hidden] {
+    display: none;
+  }
+
+  :global(html.js) [data-tabs].is-ready .tabs__nojs-label {
+    display: none;
+  }
+
+  .tabs__nojs-label {
+    margin-block-end: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-bold);
+  }
+
+  .tabs:not(.is-ready) .tabs__panel + .tabs__panel {
+    margin-block-start: var(--space-l);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tabs.is-ready .tabs__panel:not([hidden]) {
+      animation: tab-in var(--duration-base) var(--ease-out);
+    }
+  }
+
+  @keyframes tab-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  /* Vertical orientation on wide screens */
+  @media (min-width: 64em) {
+    .tabs[data-orientation='vertical'] {
+      grid-template-columns: minmax(14rem, 0.38fr) 1fr;
+      align-items: start;
+      gap: var(--space-l);
+    }
+
+    .tabs[data-orientation='vertical'] .tabs__list {
+      flex-direction: column;
+      border-radius: var(--radius-lg);
+      padding: 0.5rem;
+    }
+
+    .tabs[data-orientation='vertical'] .tabs__tab {
+      border-radius: var(--radius-md);
+      white-space: normal;
+      text-align: start;
+      padding-block: 0.8em;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad, once } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+      if (!once(root)) return;
+      const list = root.querySelector<HTMLElement>('[data-tablist]')!;
+      const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+      const vertical = list.getAttribute('aria-orientation') === 'vertical';
+
+      const select = (i: number, focus = false) => {
+        tabs.forEach((t, j) => {
+          const on = i === j;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          panels[j].hidden = !on;
+        });
+        if (focus) tabs[i].focus();
+        tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      };
+
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => select(i));
+        t.addEventListener('keydown', (e) => {
+          const n = tabs.length;
+          const nextKeys = vertical ? ['ArrowDown', 'ArrowRight'] : ['ArrowRight'];
+          const prevKeys = vertical ? ['ArrowUp', 'ArrowLeft'] : ['ArrowLeft'];
+          let k: number | null = null;
+          if (nextKeys.includes(e.key)) k = (i + 1) % n;
+          else if (prevKeys.includes(e.key)) k = (i - 1 + n) % n;
+          else if (e.key === 'Home') k = 0;
+          else if (e.key === 'End') k = n - 1;
+          if (k !== null) {
+            e.preventDefault();
+            select(k, true);
+          }
+        });
+      });
+
+      list.hidden = false;
+      root.classList.add('is-ready');
+      select(0);
+    });
+  });
+</script>

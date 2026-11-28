@@ -1,0 +1,97 @@
+---
+/**
+ * Our approach: five principles with icons. A row of cards on wide screens;
+ * a horizontal scroll-snap strip on small screens.
+ */
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+
+// Condensed from the client's homepage "Our Approach" copy.
+const principles = [
+  { icon: 'search-check', title: 'Evidence-informed', text: 'Credible evidence and sound analysis guide every decision.' },
+  { icon: 'compass', title: 'Context-sensitive', text: 'Solutions that reflect real priorities and settings.' },
+  { icon: 'handshake', title: 'Collaborative', text: 'Shared knowledge and meaningful partnership.' },
+  { icon: 'target', title: 'Impact-oriented', text: 'Lasting improvement for people and institutions.' },
+  { icon: 'message-circle', title: 'Communication-driven', text: 'Clear, purposeful engagement with every audience.' },
+];
+---
+
+<Section surface="alt" aria-labelledby="approach-title">
+  <SectionHeader
+    id="approach-title"
+    eyebrow="Our approach"
+    title="Principles behind every engagement"
+    align="center"
+  />
+  <ul role="list" class="principles" data-reveal="stagger" tabindex="0" aria-label="Our five principles, scrollable">
+    {
+      principles.map((p) => (
+        <li class="principle">
+          <IconBadge icon={p.icon} tone="navy" />
+          <h3 class="principle__title">{p.title}</h3>
+          <p class="principle__text">{p.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .principles {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 17rem);
+    gap: var(--space-s);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter) var(--space-s);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+  }
+
+  .principles:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (min-width: 64em) {
+    .principles {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+
+  .principle {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    scroll-snap-align: start;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .principle:hover {
+    transform: var(--lift);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .principle__title {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--step-md);
+    line-height: 1.2;
+  }
+
+  .principle__text {
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+</style>

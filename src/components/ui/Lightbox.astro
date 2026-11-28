@@ -1,0 +1,245 @@
+---
+/**
+ * Lightbox viewer. Render once per page; any link with data-lightbox="<group>"
+ * opens it. Links point at the full-size image, so without JS they simply open
+ * the image. Supports: arrow keys, Escape, swipe, prev/next buttons, captions
+ * (data-caption) and YouTube videos (data-video="<youtube id>", loaded only
+ * when opened, via youtube-nocookie.com).
+ */
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" aria-label="Media viewer" data-lightbox-dialog>
+  <div class="lightbox__stage" data-lightbox-stage></div>
+  <p class="lightbox__caption" data-lightbox-caption aria-live="polite"></p>
+  <p class="lightbox__count" data-lightbox-count></p>
+  <button type="button" class="lightbox__btn lightbox__close" data-lightbox-close>
+    <Icon name="close" size="1.5rem" /><span class="visually-hidden">Close viewer</span>
+  </button>
+  <button type="button" class="lightbox__btn lightbox__prev" data-lightbox-prev>
+    <Icon name="chevron-left" size="1.75rem" /><span class="visually-hidden">Previous</span>
+  </button>
+  <button type="button" class="lightbox__btn lightbox__next" data-lightbox-next>
+    <Icon name="chevron-right" size="1.75rem" /><span class="visually-hidden">Next</span>
+  </button>
+</dialog>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(6 18 41 / 0.96);
+    color: var(--white);
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+  }
+
+  .lightbox::backdrop {
+    background: transparent;
+  }
+
+  .lightbox__stage {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 4.5rem 1rem 0;
+    touch-action: pan-y;
+  }
+
+  .lightbox__stage :global(img) {
+    max-width: min(100%, 80rem);
+    max-height: calc(100dvh - 10rem);
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-md);
+    object-fit: contain;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+  }
+
+  .lightbox__stage :global(iframe) {
+    width: min(100%, 72rem);
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: calc(100dvh - 10rem);
+    border: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .lightbox__caption {
+    padding: var(--space-s) var(--space-m) var(--space-m);
+    max-width: 60ch;
+    text-align: center;
+    color: var(--navy-300);
+    font-size: var(--step-sm);
+  }
+
+  .lightbox__count {
+    position: absolute;
+    inset-block-start: 1.4rem;
+    inset-inline-start: 1.25rem;
+    color: var(--navy-300);
+    font-size: var(--step-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox__btn {
+    position: absolute;
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: rgb(255 255 255 / 0.1);
+    color: var(--white);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .lightbox__btn:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  .lightbox__btn:focus-visible {
+    outline-color: var(--color-focus-on-dark);
+    border-radius: var(--radius-full);
+  }
+
+  .lightbox__close {
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+  }
+
+  .lightbox__prev,
+  .lightbox__next {
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  }
+
+  .lightbox__prev {
+    inset-inline-start: 0.75rem;
+  }
+
+  .lightbox__next {
+    inset-inline-end: 0.75rem;
+  }
+
+  @media (max-width: 47.99em) {
+    .lightbox__prev,
+    .lightbox__next {
+      inset-block-start: auto;
+      inset-block-end: 0.75rem;
+      translate: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox__stage :global(.is-entering) {
+      animation: lb-in var(--duration-base) var(--ease-out);
+    }
+  }
+
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad, pageSignal } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+    if (!dialog || dialog.dataset.bound) return;
+    dialog.dataset.bound = 'true';
+
+    const stage = dialog.querySelector<HTMLElement>('[data-lightbox-stage]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-lightbox-caption]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]')!;
+    const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]')!;
+    const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]')!;
+
+    let items: HTMLAnchorElement[] = [];
+    let index = 0;
+
+    const render = () => {
+      const a = items[index];
+      const video = a.dataset.video;
+      let el: HTMLElement;
+      if (video) {
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video)}?autoplay=1&rel=0`;
+        f.title = a.dataset.caption ?? 'Video';
+        f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+        f.allowFullscreen = true;
+        el = f;
+      } else {
+        const img = document.createElement('img');
+        img.src = a.href;
+        img.alt = a.querySelector('img')?.alt ?? a.dataset.caption ?? '';
+        el = img;
+      }
+      el.classList.add('is-entering');
+      stage.replaceChildren(el);
+      caption.textContent = a.dataset.caption ?? '';
+      count.textContent = items.length > 1 ? `${index + 1} / ${items.length}` : '';
+      prevBtn.hidden = nextBtn.hidden = items.length < 2;
+    };
+
+    const step = (d: number) => {
+      index = (index + d + items.length) % items.length;
+      render();
+    };
+
+    const signal = pageSignal();
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      items = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`)].filter(
+        (x) => x.offsetParent !== null, // respect active filters
+      );
+      index = Math.max(0, items.indexOf(a));
+      render();
+      dialog.showModal();
+      // Keep focus in our document (not inside a video iframe) so Escape and arrows work.
+      dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]')!.focus();
+      document.documentElement.style.overflow = 'hidden';
+    }, { signal });
+
+    prevBtn.addEventListener('click', () => step(-1));
+    nextBtn.addEventListener('click', () => step(1));
+    dialog.querySelector('[data-lightbox-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      stage.replaceChildren(); // stops video playback
+      document.documentElement.style.overflow = '';
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+
+    // Swipe
+    let startX = 0;
+    stage.addEventListener('pointerdown', (e) => (startX = e.clientX));
+    stage.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 50 && items.length > 1) step(dx < 0 ? 1 : -1);
+    });
+    // Click on empty stage area closes
+    stage.addEventListener('click', (e) => {
+      if (e.target === stage) dialog.close();
+    });
+  });
+</script>

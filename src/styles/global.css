@@ -1,0 +1,58 @@
+/*
+ * Entry stylesheet. Layer order is declared once here; later layers win
+ * regardless of specificity. Component-scoped <style> blocks in .astro files
+ * are unlayered and so override everything below — keep them minimal.
+ */
+
+@layer reset, tokens, base, layout, components, utilities;
+
+@import './reset.css' layer(reset);
+@import './tokens.css' layer(tokens);
+@import './base.css' layer(base);
+@import './layout.css' layer(layout);
+@import './components.css' layer(components);
+
+@layer utilities {
+  .visually-hidden:not(:focus-within, :active) {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  .lede {
+    font-size: var(--step-md);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    max-width: var(--measure-narrow);
+  }
+
+  .measure {
+    max-width: var(--measure);
+  }
+
+  .text-muted {
+    color: var(--color-text-muted);
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  .flow > * + * {
+    margin-block-start: var(--flow-space, 1em);
+  }
+
+  .no-underline {
+    text-decoration: none;
+  }
+}

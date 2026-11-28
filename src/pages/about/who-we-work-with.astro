@@ -1,0 +1,231 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import MediaSplit from '@/components/ui/MediaSplit.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { photos } from '@/assets/images';
+
+const clients = [
+  {
+    icon: 'school',
+    title: 'Educational institutions',
+    text: 'Universities, colleges and schools strengthening management, institutional development, research, teaching, learning and professional capacity.',
+  },
+  {
+    icon: 'landmark',
+    title: 'Government and public institutions',
+    text: 'Ministries, departments and agencies seeking research support, policy insights, capacity development and improved performance.',
+  },
+  {
+    icon: 'hand-heart',
+    title: 'Non-governmental and development organisations',
+    text: 'NGOs, civil society and development partners: research, data, programme evaluation, training and strategic communication.',
+  },
+  {
+    icon: 'building-2',
+    title: 'Businesses and private organisations',
+    text: 'Improving operations, developing the workforce, strengthening systems and enhancing digital presence.',
+  },
+  {
+    icon: 'microscope',
+    title: 'Research and professional organisations',
+    text: 'Evidence generation, knowledge management, research communication and professional development.',
+  },
+  {
+    icon: 'sprout',
+    title: 'Communities and social initiatives',
+    text: 'Strengthening local capacity, addressing development challenges and promoting informed, sustainable change.',
+  },
+];
+
+const principles = [
+  { icon: 'heart-handshake', text: 'Mutual understanding and respect' },
+  { icon: 'target', text: 'Clear objectives and expectations' },
+  { icon: 'shield-check', text: 'Professional integrity and accountability' },
+  { icon: 'puzzle', text: 'Collaborative problem-solving' },
+  { icon: 'book-open-check', text: 'Knowledge sharing and capacity development' },
+  { icon: 'sprout', text: 'Commitment to sustainable outcomes' },
+];
+---
+
+<BaseLayout
+  title="Who we work with"
+  description="Multisphere Solutions works with educational institutions, government, NGOs, development partners, businesses, research organisations and communities in Nigeria and internationally."
+  contactBand={{
+    heading: 'Let’s build something meaningful',
+    text: 'Whether you represent an institution, organisation, business or development initiative, we welcome the conversation.',
+  }}
+>
+  <PageHero
+    title="Who we work with"
+    intro="Professional solutions for diverse organisations, in Nigeria and beyond."
+    image={photos.insightPanel}
+    crumbs={[{ label: 'About', href: '/about' }]}
+  />
+
+  <Section aria-labelledby="intro-title">
+    <MediaSplit image={photos.heroCollaboration}>
+      <p class="eyebrow">Our clients and partners</p>
+      <h2 id="intro-title">Meaningful progress happens when knowledge, expertise and collaboration meet</h2>
+      <p class="text-lead">
+        Institutions, organisations and businesses come to us for practical solutions, stronger capacity and
+        sustainable results.
+      </p>
+      <p>
+        Our services respond to the distinct needs of each sector while keeping the same commitment to professional
+        excellence, evidence-informed practice and lasting impact.
+      </p>
+    </MediaSplit>
+  </Section>
+
+  <Section surface="alt" aria-labelledby="sectors-title">
+    <SectionHeader id="sectors-title" eyebrow="Sectors" title="Who we serve" align="center" />
+    <ul role="list" class="clients" data-reveal="stagger">
+      {
+        clients.map((c) => (
+          <li class="client">
+            <IconBadge icon={c.icon} size="lg" />
+            <h3 class="client__title">{c.title}</h3>
+            <p class="client__text">{c.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section aria-labelledby="partnership-title">
+    <div class="partnership">
+      <div class="partnership__intro" data-reveal="self">
+        <p class="eyebrow">Our partnership approach</p>
+        <h2 id="partnership-title">Listen first, then build together</h2>
+        <p class="text-lead">
+          Every organisation has its own context, priorities and challenges. Each engagement starts with listening and
+          understanding.
+        </p>
+      </div>
+      <ul role="list" class="principles" data-reveal="stagger">
+        {
+          principles.map((p) => (
+            <li>
+              <span class="principles__icon">
+                <Icon name={p.icon} />
+              </span>
+              {p.text}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <Section surface="inverse" aria-labelledby="borders-title">
+    <MediaSplit image={photos.heroAudience} mask="circle" accent="rings" reverse>
+      <span class="borders__icon"><Icon name="globe" size="2rem" /></span>
+      <h2 id="borders-title">Working across borders</h2>
+      <p class="text-lead">
+        Based in Nigeria, with an outlook beyond national boundaries. We welcome work with local and international
+        institutions seeking reliable services, research collaboration and capacity development.
+      </p>
+    </MediaSplit>
+  </Section>
+</BaseLayout>
+
+<style>
+  .clients {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .client {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .client:hover {
+    transform: var(--lift);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .client:hover :global(.icon-badge) {
+    background: var(--emerald-600);
+    color: var(--white);
+  }
+
+  .client__title {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--step-md);
+    line-height: 1.25;
+  }
+
+  .client__text {
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .partnership {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  @media (min-width: 64em) {
+    .partnership {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .partnership__intro {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    gap: var(--space-xs);
+  }
+
+  .principles li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    background: var(--cloud);
+    font-weight: var(--weight-semibold);
+    line-height: 1.35;
+  }
+
+  .principles__icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--emerald-600);
+    color: var(--white);
+  }
+
+  .borders__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: rgb(52 211 153 / 0.15);
+    color: var(--emerald-400);
+  }
+</style>

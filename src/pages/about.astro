@@ -1,0 +1,312 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import MediaSplit from '@/components/ui/MediaSplit.astro';
+import FeatureGrid from '@/components/ui/FeatureGrid.astro';
+import Card from '@/components/ui/Card.astro';
+import Icon from '@/components/ui/Icon.astro';
+import CrestCards from '@/components/site/CrestCards.astro';
+import { photos } from '@/assets/images';
+import { services } from '@/config/site';
+
+const values = [
+  {
+    term: 'Credibility',
+    icon: 'shield-check',
+    text: 'We build trust through integrity, sound evidence, transparency and professional conduct. We are committed to providing reliable information and maintaining confidence in our work.',
+  },
+  {
+    term: 'Responsibility',
+    icon: 'scale',
+    text: 'We act ethically and accountably, recognising our obligations to clients, partners, communities and the wider society. We approach every engagement with care, respect and a commitment to responsible practice.',
+  },
+  {
+    term: 'Excellence',
+    icon: 'award',
+    text: 'We pursue high professional standards, continuous learning and quality service delivery. We remain committed to improving our expertise, methods and solutions.',
+  },
+  {
+    term: 'Sustainability',
+    icon: 'sprout',
+    text: 'We seek to create lasting value beyond immediate outputs. Our work is directed towards strengthening people, institutions and systems in ways that support long-term development.',
+  },
+  {
+    term: 'Teamwork',
+    icon: 'handshake',
+    text: 'We believe meaningful progress is achieved through collaboration, shared knowledge and mutual respect. We value partnerships that bring together diverse expertise and perspectives to achieve common goals.',
+  },
+];
+
+const approach = [
+  { icon: 'search-check', title: 'Evidence-informed practice', text: 'We value credible data, sound research and informed analysis.' },
+  { icon: 'compass', title: 'Context-sensitive solutions', text: 'Effective solutions respond to local realities and institutional needs.' },
+  { icon: 'users-round', title: 'Collaborative engagement', text: 'Working with clients and stakeholders on practical, relevant outcomes.' },
+  { icon: 'award', title: 'Professional excellence', text: 'Quality, integrity and continuous improvement.' },
+  { icon: 'sprout', title: 'Sustainable impact', text: 'Solutions that add lasting organisational and societal value.' },
+];
+---
+
+<BaseLayout
+  title="About us"
+  description="Multisphere Solutions Ltd. is a multidisciplinary professional services and consultancy company committed to strengthening institutions, informing decisions and advancing sustainable development."
+>
+  <PageHero
+    title="About us"
+    intro="A multidisciplinary consultancy strengthening institutions, informing decisions and advancing sustainable development."
+    image={photos.heroMeeting}
+  />
+
+  <!-- ============================================================ Who we are -->
+  <Section aria-labelledby="who-title">
+    <MediaSplit image={photos.aboutTeamDiscussion}>
+      <p class="eyebrow">Who we are</p>
+      <h2 id="who-title">Knowledge, translated into practical solutions</h2>
+      <p class="text-lead">
+        Multisphere Solutions Ltd. works with clients and partners within Nigeria and internationally, including public
+        institutions, educational organisations, NGOs, development partners and businesses.
+      </p>
+      <ul role="list" class="areas">
+        {
+          services.map((s) => (
+            <li>
+              <a href={`/services/${s.slug}`}>
+                <span class="areas__icon">
+                  <Icon name={s.icon} />
+                </span>
+                {s.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <blockquote class="belief">
+        <Icon name="quote" size="1.75rem" />
+        <p>
+          Knowledge becomes most valuable when it is translated into practical solutions that improve the capacity,
+          performance and sustainability of individuals, organisations and institutions.
+        </p>
+      </blockquote>
+    </MediaSplit>
+  </Section>
+
+  <!-- ============================================================ Vision & mission -->
+  <Section surface="alt" aria-label="Vision and mission">
+    <div class="vm" data-reveal="stagger">
+      <article class="vm-card vm-card--vision" data-surface="inverse">
+        <span class="vm-card__icon"><Icon name="eye" size="1.75rem" /></span>
+        <h2 class="vm-card__label">Our vision</h2>
+        <p class="vm-card__text">
+          To become a trusted, internationally recognised professional services company known for knowledge-driven
+          solutions, institutional excellence and sustainable impact.
+        </p>
+        <span class="rings vm-card__rings" aria-hidden="true"></span>
+      </article>
+      <article class="vm-card vm-card--mission">
+        <span class="vm-card__icon"><Icon name="target" size="1.75rem" /></span>
+        <h2 class="vm-card__label">Our mission</h2>
+        <p class="vm-card__text">
+          To provide evidence-informed and context-sensitive consultancy, research, training and professional services
+          that strengthen institutional capacity, enhance decision-making and contribute to sustainable development.
+        </p>
+      </article>
+    </div>
+  </Section>
+
+  <!-- ============================================================ CREST -->
+  <Section id="values" aria-labelledby="values-title">
+    <SectionHeader
+      id="values-title"
+      eyebrow="Our core values"
+      title="CREST: how we work, every time"
+      text="A framework that guides our conduct, service delivery and relationships with clients and partners."
+    />
+    <CrestCards values={values} />
+  </Section>
+
+  <!-- ============================================================ Approach -->
+  <Section surface="inverse" aria-labelledby="approach-title">
+    <SectionHeader
+      id="approach-title"
+      eyebrow="Our approach"
+      title="Five principles guide our work"
+      text="Every engagement starts with understanding the needs, priorities and operating context of our clients."
+    />
+    <FeatureGrid items={approach} tone="dark" iconTone="glass" min="13rem" />
+  </Section>
+
+  <!-- ============================================================ Commitment -->
+  <Section aria-labelledby="commitment-title">
+    <MediaSplit image={photos.serviceTraining} reverse accent="rings">
+      <p class="eyebrow">Our commitment</p>
+      <h2 id="commitment-title">A dependable partner for lasting change</h2>
+      <p class="text-lead">
+        At Multisphere Solutions Ltd., we are committed to building enduring partnerships and delivering professional
+        services that create meaningful value.
+      </p>
+      <ul role="list" class="check-list">
+        <li>
+          <Icon name="circle-check" />
+          <span>A dependable partner for organisations seeking knowledge, expertise and practical solutions.</span>
+        </li>
+        <li>
+          <Icon name="circle-check" />
+          <span>Ambition beyond individual assignments: a sustainable institution contributing to positive change.</span>
+        </li>
+      </ul>
+    </MediaSplit>
+  </Section>
+
+  <!-- ============================================================ Explore -->
+  <Section surface="alt" aria-labelledby="explore-title">
+    <SectionHeader id="explore-title" title="Get to know us better" align="center" />
+    <div class="explore" data-reveal="stagger">
+      <Card title="Our team" href="/about/team" text="Board, consultants, and professional and research associates." image={photos.heroAudience} linkLabel="Meet the team" ratio="16 / 10" />
+      <Card title="Who we work with" href="/about/who-we-work-with" text="The sectors we serve and how we partner." image={photos.insightPanel} linkLabel="Our partners" ratio="16 / 10" />
+      <Card title="Our services" href="/services" text="Five connected areas of professional expertise." image={photos.heroCollaboration} linkLabel="Explore services" ratio="16 / 10" />
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .areas {
+    display: grid;
+    gap: var(--space-2xs);
+    width: 100%;
+  }
+
+  .areas a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--touch-target);
+    padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+    border-radius: var(--radius-full);
+    background: var(--cloud);
+    color: var(--navy-950);
+    font-weight: var(--weight-semibold);
+    font-size: var(--step-sm);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .areas a:hover {
+    background: var(--mint-200);
+    transform: translateX(4px);
+  }
+
+  .areas__icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--emerald-600);
+  }
+
+  .belief {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--navy-950);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+  }
+
+  .belief :global(svg) {
+    color: var(--emerald-400);
+  }
+
+  .vm {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  @media (min-width: 56em) {
+    .vm {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .vm-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-xl) var(--space-l);
+    border-radius: var(--radius-xl);
+  }
+
+  .vm-card--vision {
+    background: var(--texture-dots), var(--glow-emerald), var(--navy-950);
+  }
+
+  .vm-card--mission {
+    background: var(--mint-200);
+    color: var(--navy-950);
+  }
+
+  .vm-card__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: rgb(52 211 153 / 0.16);
+    color: var(--emerald-400);
+  }
+
+  .vm-card--mission .vm-card__icon {
+    background: var(--white);
+    color: var(--emerald-600);
+  }
+
+  .vm-card__label {
+    font-size: var(--step-xs);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .vm-card--vision .vm-card__label {
+    color: var(--emerald-400);
+  }
+
+  .vm-card--mission .vm-card__label {
+    color: var(--emerald-800);
+  }
+
+  .vm-card__text {
+    font-family: var(--font-display);
+    font-size: var(--step-lg);
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .vm-card__rings {
+    --rings-size: 16rem;
+    --rings-color: rgb(52 211 153 / 0.22);
+    inset-block-end: -5rem;
+    inset-inline-end: -4rem;
+    z-index: -1;
+  }
+
+  .explore {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+</style>

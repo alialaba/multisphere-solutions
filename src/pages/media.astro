@@ -1,0 +1,253 @@
+---
+/**
+ * Media: masonry gallery with filter (Photos / Videos / Events) and lightbox.
+ * Videos open as lazy YouTube embeds (youtube-nocookie, loaded only on click).
+ * Until gallery entries exist in the CMS, placeholder photos are shown with
+ * TODO captions so the layout can be reviewed.
+ */
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Lightbox from '@/components/ui/Lightbox.astro';
+import CollectionFilter from '@/components/site/CollectionFilter.astro';
+import { photos } from '@/assets/images';
+import { formatDate, galleryKindLabel, getGallery } from '@/lib/content';
+
+type Group = 'photos' | 'videos' | 'events';
+interface Item {
+  title: string;
+  caption: string;
+  group: Group;
+  kindLabel: string;
+  image?: ImageMetadata;
+  alt: string;
+  video?: string;
+  todo?: boolean;
+}
+
+const youtubeId = (url?: string) => url?.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1];
+const groupOf = (kind: string): Group => (kind === 'photo' ? 'photos' : kind === 'video' ? 'videos' : 'events');
+
+const entries = await getGallery();
+const items: Item[] =
+  entries.length > 0
+    ? entries.map((e) => ({
+        title: e.data.title,
+        caption: [e.data.title, formatDate(e.data.date)].join(' · '),
+        group: groupOf(e.data.kind),
+        kindLabel: galleryKindLabel[e.data.kind],
+        image: e.data.image,
+        alt: e.data.alt ?? '',
+        video: youtubeId(e.data.videoUrl),
+      }))
+    : [
+        photos.serviceTraining,
+        photos.projectClassroom,
+        photos.insightPanel,
+        photos.heroAudience,
+        photos.projectLectureHall,
+        photos.careersWorkspace,
+        photos.serviceEducation,
+        photos.projectDigitalSkills,
+        photos.heroMeeting,
+      ].map((p, i) => ({
+        title: 'TODO: caption',
+        caption: `${p.alt} (placeholder photo)`,
+        group: (['events', 'photos', 'events', 'events', 'photos', 'photos', 'photos', 'events', 'photos'] as Group[])[i],
+        kindLabel: i % 3 === 0 ? 'Event' : 'Photo',
+        image: p.src,
+        alt: p.alt,
+        todo: true,
+      }));
+
+const full = await Promise.all(items.map((it) => (it.image ? getImage({ src: it.image, width: 1600, format: 'webp' }) : null)));
+const groupsPresent = (['photos', 'videos', 'events'] as Group[]).filter((g) => items.some((i) => i.group === g));
+const groupLabel: Record<Group, string> = { photos: 'Photos', videos: 'Videos', events: 'Events' };
+---
+
+<!-- TODO: page intro copy from client; the intro below is the client's menu description. -->
+<BaseLayout title="Media" description="Photographs, videos, events, training sessions and other visual records from Multisphere Solutions.">
+  <PageHero title="Media" intro="Photographs, videos, events, training sessions and other visual records." image={photos.insightEvent} />
+
+  <Section aria-label="Gallery">
+    {
+      items.some((i) => i.todo) && (
+        <p class="placeholder-note">
+          <Icon name="info" /> <span class="todo">TODO: these are placeholder photos. Add real gallery items in the CMS.</span>
+        </p>
+      )
+    }
+    <CollectionFilter
+      target="gallery"
+      noun="items"
+      groups={groupsPresent.length > 1 ? [{ key: 'group', label: 'Filter gallery', options: groupsPresent.map((g) => ({ value: g, label: groupLabel[g] })) }] : []}
+    />
+    <ul role="list" class="masonry" data-filter-list="gallery">
+      {
+        items.map((it, i) => (
+          <li class="tile" data-group={it.group} data-search={it.title}>
+            <a
+              class="tile__link"
+              href={it.video ? `https://www.youtube.com/watch?v=${it.video}` : (full[i]?.src ?? '#')}
+              data-lightbox="gallery"
+              data-caption={it.caption}
+              data-video={it.video}
+            >
+              {it.image ? (
+                <Image src={it.image} alt={it.alt} widths={[320, 480, 720]} sizes="(min-width: 64em) 30vw, (min-width: 40em) 45vw, 100vw" />
+              ) : it.video ? (
+                <img src={`https://i.ytimg.com/vi/${it.video}/hqdefault.jpg`} alt={it.alt || it.title} loading="lazy" width="480" height="360" />
+              ) : (
+                <span class="tile__placeholder" aria-hidden="true">
+                  <Icon name="image" size="2.5rem" />
+                </span>
+              )}
+              <span class="tile__overlay">
+                <span class="badge" data-tone="glass">
+                  <Icon name={it.video ? 'circle-play' : it.group === 'events' ? 'calendar' : 'image'} /> {it.kindLabel}
+                </span>
+                <span class:list={['tile__title', { todo: it.todo }]}>{it.title}</span>
+              </span>
+              <span class="tile__action" aria-hidden="true">
+                <Icon name={it.video ? 'play' : 'zoom-in'} />
+              </span>
+              <span class="visually-hidden">{it.video ? '(play video)' : '(view larger)'}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <Lightbox />
+  </Section>
+</BaseLayout>
+
+<style>
+  .placeholder-note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-block-end: var(--space-m);
+    color: var(--amber-800);
+    font-size: var(--step-sm);
+  }
+
+  .masonry {
+    columns: 1;
+    column-gap: var(--space-s);
+  }
+
+  @media (min-width: 40em) {
+    .masonry {
+      columns: 2;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .masonry {
+      columns: 3;
+    }
+  }
+
+  .tile {
+    break-inside: avoid;
+    margin-block-end: var(--space-s);
+  }
+
+  .tile__link {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--navy-950);
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .tile__link :global(img) {
+    width: 100%;
+    height: auto;
+    transition:
+      transform var(--duration-slow) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
+  }
+
+  /* Vary heights so the masonry reads as a collage */
+  .tile:nth-child(3n + 1) .tile__link :global(img) {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .tile:nth-child(3n + 2) .tile__link :global(img) {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .tile:nth-child(3n) .tile__link :global(img) {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .tile__link:hover :global(img) {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+
+  .tile__placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    background: var(--texture-dots), var(--glow-emerald), var(--navy-900);
+    color: var(--emerald-400);
+  }
+
+  .tile__overlay {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+    padding: var(--space-l) var(--space-s) var(--space-s);
+    background: var(--overlay-photo);
+  }
+
+  .tile__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    line-height: 1.25;
+  }
+
+  .tile__title.todo {
+    outline-color: var(--amber-400);
+  }
+
+  .tile__action {
+    position: absolute;
+    inset-block-start: var(--space-s);
+    inset-inline-end: var(--space-s);
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--navy-950);
+    opacity: 0;
+    scale: 0.8;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-spring);
+  }
+
+  .tile__link:is(:hover, :focus-visible) .tile__action {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .tile__link:focus-visible {
+    outline-offset: 3px;
+    border-radius: var(--radius-lg);
+  }
+</style>

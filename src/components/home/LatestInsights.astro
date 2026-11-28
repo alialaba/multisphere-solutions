@@ -1,0 +1,74 @@
+---
+/**
+ * Latest insights: three article cards (image, type badge, date, title).
+ * Uses the newest published insights; TODO placeholders until there are any.
+ */
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import { photos } from '@/assets/images';
+import { getInsights, insightTypeLabel, formatDate, readingMinutes } from '@/lib/content';
+import { serviceImage } from '@/lib/serviceImages';
+
+const insights = (await getInsights()).slice(0, 3);
+
+const placeholders = [
+  { image: photos.insightAnalyst, badge: 'Policy brief' },
+  { image: photos.insightPanel, badge: 'Article' },
+  { image: photos.insightEvent, badge: 'Research' },
+];
+---
+
+<Section surface="alt" aria-labelledby="insights-title">
+  <SectionHeader
+    id="insights-title"
+    eyebrow="Latest insights"
+    title="Research, analysis and commentary"
+    action={{ label: 'All insights', href: '/insights' }}
+  />
+  <div class="insights" data-reveal="stagger">
+    {
+      insights.length > 0
+        ? insights.map((i) => (
+            <Card
+              title={i.data.title}
+              href={`/insights/${i.id}`}
+              image={
+                i.data.cover
+                  ? { src: i.data.cover, alt: i.data.coverAlt ?? '' }
+                  : i.data.services[0]
+                    ? serviceImage[i.data.services[0]]
+                    : photos.insightAnalyst
+              }
+              badge={insightTypeLabel[i.data.type]}
+              meta={[formatDate(i.data.publishDate), `${readingMinutes(i.body)} min read`]}
+            />
+          ))
+        : placeholders.map((p) => (
+            <Card
+              title="TODO: Insight title from the CMS"
+              href="/insights"
+              image={p.image}
+              badge={p.badge}
+              meta={['TODO: date']}
+              class="is-placeholder"
+            />
+          ))
+    }
+  </div>
+</Section>
+
+<style>
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .insights :global(.is-placeholder .card__title),
+  .insights :global(.is-placeholder .meta) {
+    outline: 1.5px dashed var(--amber-800);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+</style>

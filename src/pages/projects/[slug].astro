@@ -1,0 +1,234 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Badge from '@/components/ui/Badge.astro';
+import { services } from '@/config/site';
+import { formatPeriod, getProjects, serviceTitle } from '@/lib/content';
+import { serviceImage } from '@/lib/serviceImages';
+
+export const getStaticPaths = (async () => {
+  const entries = await getProjects();
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const heroImage = d.cover ? { src: d.cover, alt: d.coverAlt ?? '' } : serviceImage[d.services[0]];
+
+const testimonial = (await getCollection('testimonials', ({ data }) => !data.draft && data.project?.id === entry.id))[0];
+const related = (await getProjects())
+  .filter((p) => p.id !== entry.id && p.data.services.some((s) => d.services.includes(s)))
+  .slice(0, 3);
+
+const facts = [
+  { icon: 'activity', label: 'Status', value: d.status === 'current' ? 'Current' : 'Completed' },
+  ...(d.client || d.clientType ? [{ icon: 'building-2', label: 'Client', value: (d.client ?? d.clientType)! }] : []),
+  ...(d.location ? [{ icon: 'map-pin', label: 'Location', value: d.location }] : []),
+  { icon: 'calendar', label: 'Period', value: formatPeriod(d.startDate, d.endDate) },
+];
+---
+
+<BaseLayout title={d.title} description={d.summary} ogType="article">
+  <PageHero title={d.title} intro={d.summary} image={heroImage} crumbs={[{ label: 'Projects', href: '/projects' }]}>
+    <div class="cluster hero-badges">
+      <Badge tone="glass" dot>{d.status === 'current' ? 'Current project' : 'Completed project'}</Badge>
+      {d.services.map((s) => <Badge tone="glass" icon={services.find((x) => x.slug === s)?.icon}>{serviceTitle(s)}</Badge>)}
+    </div>
+  </PageHero>
+
+  <Section aria-label="Project details">
+    <dl class="facts" data-reveal="stagger">
+      {
+        facts.map((f) => (
+          <div class="fact">
+            <span class="fact__icon">
+              <Icon name={f.icon} />
+            </span>
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="project-body">
+      <div class="prose" data-reveal="self"><Content /></div>
+
+      {
+        d.outcomes.length > 0 && (
+          <section class="outcomes" aria-labelledby="outcomes-title" data-reveal="self">
+            <h2 id="outcomes-title">Outcomes</h2>
+            <ul role="list" class="outcomes__list">
+              {d.outcomes.map((o) => (
+                <li>
+                  <Icon name="circle-check" />
+                  <span>{o}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        testimonial && (
+          <figure class="quote" data-reveal="self">
+            <Icon name="quote" size="2rem" />
+            <blockquote>
+              <p>{testimonial.data.quote}</p>
+            </blockquote>
+            <figcaption>
+              <strong>{testimonial.data.name}</strong>
+              {[testimonial.data.role, testimonial.data.organisation].filter(Boolean).join(', ')}
+            </figcaption>
+          </figure>
+        )
+      }
+    </div>
+  </Section>
+
+  {
+    related.length > 0 && (
+      <Section surface="alt" aria-labelledby="related-title">
+        <SectionHeader id="related-title" title="Related projects" action={{ label: 'All projects', href: '/projects' }} />
+        <div class="related">
+          {related.map((p) => (
+            <Card
+              title={p.data.title}
+              href={`/projects/${p.id}`}
+              text={p.data.summary}
+              image={p.data.cover ? { src: p.data.cover, alt: p.data.coverAlt ?? '' } : serviceImage[p.data.services[0]]}
+              badge={p.data.status === 'current' ? 'Current' : 'Completed'}
+            />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .hero-badges {
+    margin-block-start: var(--space-m);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: var(--space-s);
+    margin-block-end: var(--space-xl);
+  }
+
+  .fact {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--cloud);
+  }
+
+  .fact__icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--emerald-600);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .fact dt {
+    color: var(--slate-600);
+    font-size: var(--step-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-weight: var(--weight-bold);
+  }
+
+  .project-body {
+    display: grid;
+    gap: var(--space-xl);
+    max-width: 52rem;
+  }
+
+  .outcomes {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+    background: var(--mint-100);
+  }
+
+  .outcomes__list {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .outcomes__list li {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: start;
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    font-weight: var(--weight-medium);
+  }
+
+  .outcomes__list :global(svg) {
+    flex-shrink: 0;
+    width: 1.35em;
+    height: 1.35em;
+    color: var(--emerald-500);
+  }
+
+  .quote {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+    background: var(--navy-950);
+    color: var(--white);
+  }
+
+  .quote :global(svg) {
+    color: var(--emerald-400);
+  }
+
+  .quote blockquote {
+    font-family: var(--font-display);
+    font-size: var(--step-lg);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+  }
+
+  .quote figcaption {
+    display: grid;
+    color: var(--navy-300);
+    font-size: var(--step-sm);
+  }
+
+  .quote figcaption strong {
+    color: var(--white);
+  }
+
+  .related {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+</style>

@@ -1,0 +1,16 @@
+# Cloudflare Pages response headers.
+
+# Hashed build assets never change: cache for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts and favicon
+/favicon.svg
+  Cache-Control: public, max-age=86400
+
+# Sensible security defaults for every page
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -1,0 +1,327 @@
+---
+/**
+ * The five services.
+ * - Desktop (≥64em): interactive panel — hover, focus or click a service in the
+ *   list and the photo panel crossfades to it. Items do not navigate (client
+ *   request); the section's "All services" link leads to the detail pages.
+ * - Smaller screens: a swipeable scroll-snap carousel of service cards.
+ * Only one layout is displayed at a time (the other is display:none), so
+ * assistive tech never meets duplicate content.
+ */
+import { Image } from 'astro:assets';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Carousel from '@/components/ui/Carousel.astro';
+import { services } from '@/config/site';
+import { serviceImage } from '@/lib/serviceImages';
+---
+
+<Section surface="alt" data-texture aria-labelledby="services-title">
+  <SectionHeader
+    id="services-title"
+    eyebrow="What we do"
+    title="Five areas of expertise"
+    text="Connected services for institutions, organisations and businesses."
+    action={{ label: 'All services', href: '/services' }}
+  />
+
+  <!-- Desktop: list + photo panel -->
+  <div class="showcase" data-showcase data-reveal="self">
+    <ul role="list" class="showcase__list">
+      {
+        services.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              class="showcase__item"
+              data-i={i}
+              data-active={i === 0 || undefined}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              <IconBadge icon={s.icon} />
+              <span class="showcase__text">
+                <span class="showcase__title">{s.title}</span>
+                <span class="showcase__line">{s.tagline}</span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="showcase__panel" aria-hidden="true">
+      {
+        services.map((s, i) => (
+          <div class="showcase__slide" data-i={i} data-active={i === 0 || undefined}>
+            <Image src={serviceImage[s.slug].src} alt="" widths={[640, 960, 1280]} sizes="45vw" />
+            <div class="showcase__caption">
+              <span class="badge" data-tone="glass">
+                <Icon name={s.icon} /> Service area
+              </span>
+              <p class="showcase__caption-title">{s.title}</p>
+              <p class="showcase__caption-line">{s.tagline}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Small screens: swipeable cards -->
+  <div class="showcase-mobile">
+    <Carousel label="Our services" perView={2}>
+      {
+        services.map((s) => (
+          <li class="svc-card">
+            <div class="svc-card__media">
+              <Image src={serviceImage[s.slug].src} alt="" widths={[400, 640]} sizes="(min-width: 48em) 45vw, 86vw" />
+            </div>
+            <div class="svc-card__body">
+              <IconBadge icon={s.icon} class="svc-card__icon" tone="white" />
+              <h3 class="svc-card__title">{s.title}</h3>
+              <p class="svc-card__line">{s.tagline}</p>
+            </div>
+          </li>
+        ))
+      }
+    </Carousel>
+  </div>
+</Section>
+
+<style>
+  /* ------------------------------------------------------------ Desktop showcase */
+
+  .showcase {
+    display: none;
+  }
+
+  @media (min-width: 64em) {
+    .showcase {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: var(--space-l);
+      align-items: stretch;
+    }
+
+    .showcase-mobile {
+      display: none;
+    }
+  }
+
+  .showcase__list {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .showcase__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    width: 100%;
+    padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--navy-950);
+    font: inherit;
+    text-align: start;
+    cursor: default;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .showcase__item::before {
+    content: '';
+    position: absolute;
+    inset-block: 18%;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--emerald-500);
+    transform: scaleY(0);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .showcase__item[data-active],
+  .showcase__item:hover {
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+  }
+
+  .showcase__item[data-active]::before {
+    transform: scaleY(1);
+  }
+
+  .showcase__item[data-active] :global(.icon-badge) {
+    background: var(--emerald-600);
+    color: var(--white);
+  }
+
+  .showcase__text {
+    display: grid;
+    gap: 0.2rem;
+    flex: 1;
+  }
+
+  .showcase__title {
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .showcase__line {
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .showcase__item:focus-visible {
+    border-radius: var(--radius-md);
+  }
+
+  .showcase__panel {
+    position: relative;
+    min-height: 30rem;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--navy-950);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .showcase__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .showcase__slide[data-active] {
+    opacity: 1;
+  }
+
+  .showcase__slide :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scale: 1.06;
+    transition: scale 1.2s var(--ease-out);
+  }
+
+  .showcase__slide[data-active] :global(img) {
+    scale: 1;
+  }
+
+  .showcase__slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--overlay-photo);
+  }
+
+  .showcase__caption {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+    padding: var(--space-l);
+    color: var(--white);
+  }
+
+  .showcase__caption-title {
+    font-family: var(--font-display);
+    font-size: var(--step-xl);
+    font-weight: var(--weight-heavy);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 18ch;
+  }
+
+  .showcase__caption-line {
+    color: var(--navy-100);
+    font-size: var(--step-md);
+  }
+
+  /* ------------------------------------------------------------ Mobile cards */
+
+  .svc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .svc-card__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  .svc-card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .svc-card__body {
+    position: relative;
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+    padding: var(--space-l) var(--space-m) var(--space-m);
+  }
+
+  .svc-card__body :global(.svc-card__icon) {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--ib-size, 3.25rem) / 2);
+    inset-inline-start: var(--space-m);
+  }
+
+  .svc-card__title {
+    font-size: var(--step-md);
+    line-height: 1.25;
+  }
+
+  .svc-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .svc-card__line {
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+</style>
+
+<script>
+  import { onPageLoad, once } from '@/scripts/lifecycle';
+
+  // Hover, focus or click a service to show its photo; the last one stays active.
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-showcase]').forEach((root) => {
+      if (!once(root)) return;
+      const items = [...root.querySelectorAll<HTMLButtonElement>('.showcase__item')];
+      const slides = [...root.querySelectorAll<HTMLElement>('.showcase__slide')];
+      const activate = (i: number) => {
+        items.forEach((b, j) => {
+          b.toggleAttribute('data-active', j === i);
+          b.setAttribute('aria-pressed', String(j === i));
+        });
+        slides.forEach((s, j) => s.toggleAttribute('data-active', j === i));
+      };
+      items.forEach((b, i) => {
+        b.addEventListener('pointerenter', () => activate(i));
+        b.addEventListener('focus', () => activate(i));
+        b.addEventListener('click', () => activate(i));
+      });
+    });
+  });
+</script>

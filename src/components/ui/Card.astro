@@ -1,0 +1,103 @@
+---
+/**
+ * Content card. The whole card is clickable (stretched title link), the image
+ * zooms and the card lifts on hover. Use for collections: services, projects,
+ * insights, roles.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+import IconBadge from './IconBadge.astro';
+
+interface Props {
+  title: string;
+  href: string;
+  text?: string;
+  image?: { src: ImageMetadata; alt: string };
+  /** Badge over the image (or above the title when there is no image). */
+  badge?: string;
+  /** Lucide icon in a badge, shown when there's no image. */
+  icon?: string;
+  /** Metadata items, joined with dots. */
+  meta?: string[];
+  /** Visible link text at the foot of the card. */
+  linkLabel?: string;
+  headingLevel?: 2 | 3 | 4;
+  variant?: 'raised' | 'flat' | 'dark';
+  /** Image aspect ratio, CSS syntax. */
+  ratio?: string;
+  sizes?: string;
+  class?: string;
+}
+
+const {
+  title,
+  href,
+  text,
+  image,
+  badge,
+  icon,
+  meta = [],
+  linkLabel,
+  headingLevel = 3,
+  variant = 'raised',
+  ratio = '16 / 10',
+  sizes = '(min-width: 64em) 33vw, (min-width: 40em) 50vw, 100vw',
+  class: className,
+} = Astro.props;
+const H = `h${headingLevel}` as const;
+---
+
+<article class:list={['card', className]} data-variant={variant === 'raised' ? undefined : variant}>
+  {
+    image && (
+      <div class="card__media" style={`aspect-ratio: ${ratio}`}>
+        <Image src={image.src} alt={image.alt} widths={[400, 640, 960]} sizes={sizes} loading="lazy" />
+        {badge && <span class="badge" data-tone="glass">{badge}</span>}
+      </div>
+    )
+  }
+  <div class="card__body">
+    {!image && icon && <IconBadge icon={icon} class="card__icon" />}
+    {!image && badge && <span class="badge card__badge">{badge}</span>}
+    {
+      meta.length > 0 && (
+        <p class="meta">
+          {meta.map((m) => (
+            <span>{m}</span>
+          ))}
+        </p>
+      )
+    }
+    <H class="card__title"><a class="stretched-link" href={href}>{title}</a></H>
+    {text && <p class="card__text">{text}</p>}
+    <slot />
+    {
+      linkLabel && (
+        <span class="card__footer text-link" aria-hidden="true">
+          {linkLabel} <Icon name="arrow-right" />
+        </span>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .card__icon {
+    margin-block-end: var(--space-2xs);
+  }
+
+  .card:hover :global(.card__icon) {
+    background: var(--emerald-600);
+    color: var(--white);
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  .card__badge {
+    align-self: flex-start;
+  }
+
+  .card:hover .card__footer :global(svg) {
+    transform: translateX(4px);
+  }
+</style>

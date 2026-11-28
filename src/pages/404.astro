@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { services } from '@/config/site';
+---
+
+<BaseLayout title="Page not found" noindex contactBand={false}>
+  <section class="nf" data-surface="inverse" data-hero aria-labelledby="nf-title">
+    <span class="nf__rings" aria-hidden="true"></span>
+    <Container size="narrow" class="nf__inner">
+      <p class="nf__code" aria-hidden="true">404</p>
+      <h1 id="nf-title">We couldn’t find that page</h1>
+      <p class="nf__text">It may have moved, or the address may be mistyped. These links might help:</p>
+      <div class="cluster nf__actions">
+        <Button href="/" variant="on-dark" icon="arrow-right">Go to the homepage</Button>
+        <Button href="/contact" variant="on-dark-secondary">Contact us</Button>
+      </div>
+      <ul role="list" class="nf__links">
+        {
+          services.map((s) => (
+            <li>
+              <a href={`/services/${s.slug}`}>
+                <Icon name={s.icon} /> {s.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: calc(var(--header-height) + var(--space-2xl)) var(--space-2xl);
+    background: var(--texture-dots), var(--glow-emerald), var(--glow-navy), var(--navy-950);
+    text-align: center;
+  }
+
+  .nf__rings {
+    position: absolute;
+    inset-block-start: 10%;
+    inset-inline-start: 50%;
+    z-index: -1;
+    width: min(70vw, 34rem);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    border: 1.5px solid rgb(52 211 153 / 0.2);
+    border-radius: 50%;
+  }
+
+  .nf :global(.nf__inner) {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+  }
+
+  .nf__code {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 3rem + 10vw, 10rem);
+    font-weight: var(--weight-heavy);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: var(--emerald-400);
+  }
+
+  .nf h1 {
+    color: var(--white);
+  }
+
+  .nf__text {
+    max-width: 40ch;
+    color: var(--navy-100);
+  }
+
+  .nf__actions {
+    justify-content: center;
+    margin-block: var(--space-s);
+  }
+
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs);
+  }
+
+  .nf__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--touch-target);
+    padding-inline: 1em;
+    border-radius: var(--radius-full);
+    background: rgb(255 255 255 / 0.08);
+    color: var(--white);
+    font-size: var(--step-sm);
+    text-decoration: none;
+  }
+
+  .nf__links a:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .nf__links :global(svg) {
+    color: var(--emerald-400);
+  }
+</style>

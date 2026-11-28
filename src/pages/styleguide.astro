@@ -1,0 +1,817 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Section from '@/components/ui/Section.astro';
+import Grid from '@/components/ui/Grid.astro';
+import Stack from '@/components/ui/Stack.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Card from '@/components/ui/Card.astro';
+import Reveal from '@/components/ui/Reveal.astro';
+import Marquee from '@/components/ui/Marquee.astro';
+import Counter from '@/components/ui/Counter.astro';
+import Carousel from '@/components/ui/Carousel.astro';
+import Tabs from '@/components/ui/Tabs.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import AccordionItem from '@/components/ui/AccordionItem.astro';
+import Modal from '@/components/ui/Modal.astro';
+import Lightbox from '@/components/ui/Lightbox.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import CTABand from '@/components/ui/CTABand.astro';
+import { photos } from '@/assets/images';
+import { contrast, rating } from '@/lib/contrast';
+
+/* ------------------------------------------------------------ Colour data */
+const palette = [
+  { group: 'Navy', items: [['Deep navy', '#0a1f44', '--navy-950'], ['Navy 900', '#0e2a5c', '--navy-900'], ['Navy 700', '#16336b', '--navy-700'], ['Navy 300', '#a9b8d4', '--navy-300'], ['Navy 100', '#dfe6f2', '--navy-100']] },
+  { group: 'Emerald', items: [['Emerald 400', '#34d399', '--emerald-400'], ['Emerald', '#0f9d58', '--emerald-500'], ['Emerald dark', '#0b7a44', '--emerald-600'], ['Emerald 700', '#096b3b', '--emerald-700'], ['Mint', '#c9f2da', '--mint-200']] },
+  { group: 'Neutrals', items: [['White', '#ffffff', '--white'], ['Cloud', '#f4f7fb', '--cloud'], ['Line', '#e2e8f0', '--line'], ['Slate 400', '#7c8ba1', '--slate-400'], ['Slate text', '#475569', '--slate-600']] },
+];
+const ink = (bg: string) => (contrast(bg, '#ffffff') >= contrast(bg, '#0a1f44') ? '#ffffff' : '#0a1f44');
+
+const pairs = [
+  ['Body / headings on white', '#0a1f44', '#ffffff'],
+  ['Muted text on white', '#475569', '#ffffff'],
+  ['Muted text on cloud', '#475569', '#f4f7fb'],
+  ['Link (emerald dark) on white', '#0b7a44', '#ffffff'],
+  ['Link (emerald dark) on cloud', '#0b7a44', '#f4f7fb'],
+  ['White on primary button', '#ffffff', '#0b7a44'],
+  ['White on primary hover', '#ffffff', '#096b3b'],
+  ['Badge text on mint', '#065530', '#c9f2da'],
+  ['White on deep navy', '#ffffff', '#0a1f44'],
+  ['Muted (navy 300) on deep navy', '#a9b8d4', '#0a1f44'],
+  ['Accent (emerald 400) on deep navy', '#34d399', '#0a1f44'],
+  ['Emerald on deep navy', '#0f9d58', '#0a1f44'],
+  ['✗ White on brand emerald', '#ffffff', '#0f9d58'],
+  ['✗ Brand emerald text on white', '#0f9d58', '#ffffff'],
+  ['✗ Emerald dark text on mint', '#0b7a44', '#c9f2da'],
+].map(([label, fg, bg]) => ({ label, fg, bg, ratio: contrast(fg, bg), grade: rating(contrast(fg, bg)) }));
+
+const nonText = [
+  ['Input border (slate 400) on white', '#7c8ba1', '#ffffff'],
+  ['Icon (emerald) on white', '#0f9d58', '#ffffff'],
+  ['Icon (emerald dark) on mint', '#0b7a44', '#c9f2da'],
+  ['Focus ring (emerald) on white', '#0f9d58', '#ffffff'],
+  ['Focus ring (amber) on deep navy', '#fbbf24', '#0a1f44'],
+].map(([label, fg, bg]) => ({ label, ratio: contrast(fg, bg) }));
+
+const typeSteps = [
+  ['display', '38 → 88px', 'Homepage hero', true],
+  ['3xl', '38 → 73px', 'Page hero h1, counters', true],
+  ['2xl', '36 → 56px', 'h1', true],
+  ['xl', '30 → 42px', 'h2', true],
+  ['lg', '22 → 28px', 'h3', true],
+  ['md', '19 → 22px', 'Lead, h4, card titles', false],
+  ['base', '17 → 18px', 'Body', false],
+  ['sm', '15 → 16px', 'UI, buttons', false],
+  ['xs', '14px', 'Meta, badges', false],
+] as const;
+
+const icons = ['graduation-cap', 'chart-no-axes-combined', 'presentation', 'users-round', 'megaphone', 'landmark', 'school', 'hand-heart', 'building-2', 'microscope', 'sprout', 'handshake', 'target', 'lightbulb', 'shield-check', 'award', 'leaf', 'search-check', 'compass', 'mail', 'phone', 'map-pin', 'calendar', 'clock'];
+
+const lightboxItems = [photos.serviceTraining, photos.projectClassroom, photos.insightPanel, photos.projectDigitalSkills];
+const lightboxFull = await Promise.all(lightboxItems.map((p) => getImage({ src: p.src, width: 1600, format: 'webp' })));
+
+const toc = [['colour', 'Colour'], ['type', 'Type'], ['shape', 'Shape'], ['buttons', 'Buttons'], ['badges', 'Badges & icons'], ['cards', 'Cards'], ['forms', 'Forms'], ['motif', 'Motif'], ['reveal', 'Reveal'], ['marquee', 'Marquee'], ['counters', 'Counters'], ['carousel', 'Carousel'], ['tabs', 'Tabs'], ['accordion', 'Accordion'], ['modal', 'Modal'], ['lightbox', 'Lightbox'], ['cta', 'CTA band']];
+---
+
+<BaseLayout title="Styleguide" noindex description="Internal design system reference." contactBand={false}>
+  <PageHero
+    title="Design system"
+    intro="Every token and component for the Multisphere website, live and interactive."
+    image={photos.heroMeeting}
+    eyebrow="Styleguide · v2"
+  >
+    <nav aria-label="Styleguide sections" class="sg-toc">
+      <ul role="list" class="cluster">
+        {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+  </PageHero>
+
+  <!-- ============================================================ Colour -->
+  <Section id="colour" aria-labelledby="colour-h">
+    <div class="section-head">
+      <div><p class="eyebrow">Foundations</p><h2 id="colour-h">Colour</h2><p>White, emerald and navy. Section rhythm: white → cloud → deep navy.</p></div>
+    </div>
+    <Stack space="xl">
+      {palette.map((g) => (
+        <div>
+          <h3 class="sg-h3">{g.group}</h3>
+          <ul role="list" class="sg-swatches">
+            {g.items.map(([name, hex, token]) => (
+              <li style={`background:${hex};color:${ink(hex)}`}>
+                <strong>{name}</strong>
+                <code>{hex}</code>
+                <code>{token}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <div>
+        <h3 class="sg-h3">Text contrast (computed at build)</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Text contrast pairs">
+          <table>
+            <thead><tr><th>Sample</th><th>Pairing</th><th>Ratio</th><th>Result</th></tr></thead>
+            <tbody>
+              {pairs.map((p) => (
+                <tr>
+                  <td><span class="sg-pair" style={`color:${p.fg};background:${p.bg}`}>Aa Text</span></td>
+                  <td>{p.label}</td>
+                  <td>{p.ratio.toFixed(2)}:1</td>
+                  <td class:list={{ 'sg-fail': p.ratio < 4.5 }}>{p.ratio < 4.5 ? 'Fails AA — not used' : p.grade}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="sg-h3">Non-text contrast (needs 3:1)</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Non-text contrast">
+          <table>
+            <thead><tr><th>Element</th><th>Ratio</th><th>3:1</th></tr></thead>
+            <tbody>{nonText.map((p) => <tr><td>{p.label}</td><td>{p.ratio.toFixed(2)}:1</td><td>{p.ratio >= 3 ? 'Pass' : 'Fail'}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="sg-h3">Surfaces</h3>
+        <div class="sg-surfaces">
+          <div class="sg-surface" style="background:var(--white)">White</div>
+          <div class="sg-surface" style="background:var(--cloud)">Cloud</div>
+          <div class="sg-surface sg-surface--dark" data-surface="inverse" data-atmosphere>Deep navy + glow + dots</div>
+          <div class="sg-surface" style="background:var(--mint-200)">Mint</div>
+        </div>
+      </div>
+    </Stack>
+  </Section>
+
+  <!-- ============================================================ Type -->
+  <Section id="type" surface="alt" aria-labelledby="type-h">
+    <div class="section-head">
+      <div><p class="eyebrow">Foundations</p><h2 id="type-h">Typography</h2><p>Bricolage Grotesque for headlines (weight + optical size), Figtree for text and UI.</p></div>
+    </div>
+    <ul role="list" class="sg-type">
+      {typeSteps.map(([t, range, use, display]) => (
+        <li>
+          <div class="sg-type__meta"><code>--step-{t}</code><span>{range}</span><span>{use}</span></div>
+          <p class:list={['sg-type__sample', { 'sg-display': display }]} style={`font-size: var(--step-${t})`}>
+            Knowledge into solutions
+          </p>
+        </li>
+      ))}
+    </ul>
+    <Grid min="20rem" gap="xl" style="margin-block-start: var(--space-xl)">
+      <Stack space="s">
+        <p class="eyebrow">Eyebrow label</p>
+        <h2 class="sg-flush">Section heading at h2</h2>
+        <p class="text-lead">Lead paragraph: one short sentence that frames the section, around twenty words at most.</p>
+        <p>Body text in Figtree at 17–18px with 1.6 line height, held under 65 characters per line. <a href="#type">Inline links</a> use emerald dark.</p>
+        <p class="meta"><span>Policy brief</span><span>12 March 2026</span><span>6 min read</span></p>
+      </Stack>
+      <Stack space="s">
+        <h3 class="sg-flush">Heading three</h3>
+        <h4 class="sg-flush">Heading four</h4>
+        <ul role="list" class="check-list">
+          <li><Icon name="circle-check" />Check list item with an icon bullet</li>
+          <li><Icon name="circle-check" />Short, scannable, one line each</li>
+        </ul>
+        <p><span class="todo">TODO: dashed outline marks placeholder copy</span></p>
+      </Stack>
+    </Grid>
+  </Section>
+
+  <!-- ============================================================ Shape -->
+  <Section id="shape" aria-labelledby="shape-h">
+    <div class="section-head"><div><p class="eyebrow">Foundations</p><h2 id="shape-h">Radius, shadow, space</h2></div></div>
+    <Stack space="xl">
+      <ul role="list" class="sg-radii">
+        {[['sm', '8px', 'Inputs'], ['md', '16px', 'Cards'], ['lg', '24px', 'Media'], ['xl', '36px', 'Bands'], ['full', '999px', 'Buttons, badges']].map(([t, v, u]) => (
+          <li><span style={`border-radius: var(--radius-${t})`}></span><code>--radius-{t}</code><small>{v} · {u}</small></li>
+        ))}
+      </ul>
+      <ul role="list" class="sg-shadows">
+        {['xs', 'sm', 'md', 'lg', 'glow'].map((s) => <li style={`box-shadow: var(--shadow-${s})`}><code>--shadow-{s}</code></li>)}
+      </ul>
+      <ul role="list" class="sg-space">
+        {['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl'].map((s) => (
+          <li><code>--space-{s}</code><span style={`width: var(--space-${s})`}></span></li>
+        ))}
+      </ul>
+    </Stack>
+  </Section>
+
+  <!-- ============================================================ Buttons -->
+  <Section id="buttons" surface="alt" aria-labelledby="buttons-h">
+    <div class="section-head"><div><p class="eyebrow">Components</p><h2 id="buttons-h">Buttons</h2><p>Pill shape, slight lift on hover, trailing icon nudges. 44px minimum.</p></div></div>
+    <Stack space="l">
+      {(['primary', 'secondary', 'ghost'] as const).map((v) => (
+        <div class="cluster">
+          <Button variant={v} size="sm">Small</Button>
+          <Button variant={v} icon="arrow-right">Explore our services</Button>
+          <Button variant={v} size="lg" icon="arrow-right">Large button</Button>
+          <Button variant={v} href="#buttons" iconStart="download">With leading icon</Button>
+          <Button variant={v} disabled>Disabled</Button>
+        </div>
+      ))}
+      <div class="sg-dark" data-surface="inverse" data-atmosphere>
+        <div class="cluster">
+          <Button variant="on-dark" icon="arrow-right">Contact us</Button>
+          <Button variant="on-dark-secondary">Explore our services</Button>
+          <Button icon="arrow-right">Primary on dark</Button>
+          <a class="text-link" href="#buttons">Text link <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+      <div class="cluster">
+        <a class="text-link" href="#buttons">Learn more about us <Icon name="arrow-right" /></a>
+        <Button variant="secondary" data-icon-only><Icon name="arrow-left" label="Previous" /></Button>
+      </div>
+    </Stack>
+  </Section>
+
+  <!-- ============================================================ Badges & icons -->
+  <Section id="badges" aria-labelledby="badges-h">
+    <div class="section-head"><div><p class="eyebrow">Components</p><h2 id="badges-h">Badges and icon badges</h2><p>Lucide icons via astro-icon, inlined at build time.</p></div></div>
+    <Stack space="l">
+      <div class="cluster">
+        <Badge>Research</Badge>
+        <Badge tone="navy">Policy brief</Badge>
+        <Badge tone="cloud">Article</Badge>
+        <Badge tone="outline">Commentary</Badge>
+        <Badge dot>Current</Badge>
+        <Badge tone="cloud" dot>Completed</Badge>
+        <Badge icon="calendar" tone="warning">Closes 30 Jan</Badge>
+        <span class="sg-glass-bg"><Badge tone="glass" icon="sparkles">Glass on photo</Badge></span>
+      </div>
+      <div class="cluster" style="--cluster-space: var(--space-m)">
+        <IconBadge icon="graduation-cap" size="sm" />
+        <IconBadge icon="graduation-cap" />
+        <IconBadge icon="graduation-cap" size="lg" />
+        <IconBadge icon="chart-no-axes-combined" tone="white" />
+        <span class="sg-dark sg-dark--inline" data-surface="inverse"><IconBadge icon="presentation" tone="navy" /><IconBadge icon="users-round" tone="glass" /></span>
+      </div>
+      <ul role="list" class="sg-icons">
+        {icons.map((n) => <li><IconBadge icon={n} size="sm" /><code>{n}</code></li>)}
+      </ul>
+    </Stack>
+  </Section>
+
+  <!-- ============================================================ Cards -->
+  <Section id="cards" surface="alt" aria-labelledby="cards-h">
+    <div class="section-head"><div><p class="eyebrow">Components</p><h2 id="cards-h">Cards</h2><p>Whole card clickable. Image zooms, card lifts on hover.</p></div></div>
+    <Stack space="xl">
+      <Grid min="18rem" gap="m" fill>
+        <Card title="Strengthening data use in education planning" href="#cards" image={photos.serviceResearch} badge="Policy brief" meta={['12 March 2026', '6 min read']} />
+        <Card title="Teacher development programme" href="#cards" image={photos.projectClassroom} badge="Current project" text="One line describing the engagement." />
+        <Card title="Capacity-building workshop series" href="#cards" image={photos.serviceTraining} badge="Training" linkLabel="View project" />
+      </Grid>
+      <Grid min="16rem" gap="m" fill>
+        <Card title="Educational Consultancy" href="#cards" icon="graduation-cap" text="Planning, management and institutional performance." linkLabel="Learn more" variant="flat" />
+        <Card title="Research, Data and Policy Support" href="#cards" icon="chart-no-axes-combined" text="Evidence for informed decision-making." linkLabel="Learn more" variant="flat" />
+        <div class="sg-card-dark" data-surface="inverse"><Card title="Dark card on navy" href="#cards" icon="presentation" text="For use inside deep navy sections." variant="dark" linkLabel="Learn more" /></div>
+      </Grid>
+    </Stack>
+  </Section>
+
+  <!-- ============================================================ Forms -->
+  <Section id="forms" aria-labelledby="forms-h">
+    <div class="section-head"><div><p class="eyebrow">Components</p><h2 id="forms-h">Form fields and alerts</h2></div></div>
+    <Grid min="20rem" gap="xl">
+      <form class="sg-form" onsubmit="return false">
+        <div class="field"><label for="f1">Full name <span class="field__required" aria-hidden="true">*</span></label><input class="input" id="f1" autocomplete="name" required /></div>
+        <div class="field"><label for="f2">Email</label><input class="input" id="f2" type="email" aria-invalid="true" aria-describedby="f2e" value="name@" /><p class="field__error" id="f2e"><Icon name="circle-alert" />Enter a valid email address.</p></div>
+        <div class="field"><label for="f3">Enquiry type</label><select class="select" id="f3"><option>General enquiry</option><option>Research support</option></select></div>
+        <div class="field"><label for="f4">Search insights</label><div class="input-icon"><Icon name="search" /><input class="input" id="f4" type="search" placeholder="Search by keyword" /></div></div>
+        <div class="field"><label for="f5">Message</label><textarea class="textarea" id="f5" rows="4"></textarea><p class="field__hint">A few sentences is plenty.</p></div>
+        <label class="choice"><input type="checkbox" /> I agree to be contacted about this enquiry.</label>
+        <Button type="submit" icon="send">Send message</Button>
+      </form>
+      <Stack space="s">
+        <div class="alert" data-tone="success" role="status"><Icon name="circle-check" /><p><strong>Message sent.</strong> Expect a reply within two working days.</p></div>
+        <div class="alert" data-tone="warning"><Icon name="triangle-alert" /><p><strong>Closing soon.</strong> Applications close 30 January.</p></div>
+        <div class="alert" data-tone="error" role="alert"><Icon name="circle-alert" /><p><strong>Something went wrong.</strong> Please try again.</p></div>
+      </Stack>
+    </Grid>
+  </Section>
+
+  <!-- ============================================================ Motif -->
+  <Section id="motif" surface="alt" aria-labelledby="motif-h">
+    <div class="section-head"><div><p class="eyebrow">Brand</p><h2 id="motif-h">Overlapping circles</h2><p>Used as image masks, decorative outlines and the logo mark — never as a big diagram.</p></div></div>
+    <div class="sg-motif">
+      <figure class="sg-motif__item">
+        <div class="mask-circle sg-motif__circle"><Image src={photos.aboutTeamDiscussion.src} alt={photos.aboutTeamDiscussion.alt} widths={[320, 640]} sizes="18rem" /></div>
+        <figcaption>Circle mask</figcaption>
+      </figure>
+      <figure class="sg-motif__item">
+        <div class="mask-pebble sg-motif__pebble"><Image src={photos.serviceEducation.src} alt={photos.serviceEducation.alt} widths={[320, 640]} sizes="18rem" /></div>
+        <figcaption>Pebble mask</figcaption>
+      </figure>
+      <figure class="sg-motif__item sg-motif__rings">
+        <span class="rings" aria-hidden="true" style="--rings-size: 14rem; position: relative"></span>
+        <figcaption>Ring outlines</figcaption>
+      </figure>
+    </div>
+  </Section>
+
+  <!-- ============================================================ Reveal -->
+  <Section id="reveal" aria-labelledby="reveal-h">
+    <div class="section-head"><div><p class="eyebrow">Motion</p><h2 id="reveal-h">Scroll reveal</h2><p>Fade + slide, staggered within a group. Off with reduced motion.</p></div></div>
+    <Reveal stagger class="grid" style="--grid-min: 12rem; --grid-gap: var(--space-m)">
+      {['shield-check', 'award', 'leaf', 'handshake'].map((i, n) => (
+        <div class="sg-reveal-card"><IconBadge icon={i} /><strong>Item {n + 1}</strong></div>
+      ))}
+    </Reveal>
+  </Section>
+
+  <!-- ============================================================ Marquee -->
+  <Section id="marquee" surface="alt" space="tight" aria-labelledby="marquee-h">
+    <div class="section-head"><div><p class="eyebrow">Motion</p><h2 id="marquee-h">Logo marquee</h2><p>Pauses on hover/focus, with a pause button. Static row with reduced motion.</p></div></div>
+    <Marquee label="Partner and client logos (placeholders)">
+      {Array.from({ length: 7 }, (_, i) => (
+        <li class="sg-logo"><Icon name="building-2" /> Partner logo {i + 1}</li>
+      ))}
+    </Marquee>
+  </Section>
+
+  <!-- ============================================================ Counters -->
+  <Section id="counters" surface="inverse" aria-labelledby="counters-h">
+    <div class="section-head"><div><p class="eyebrow">Motion</p><h2 id="counters-h">Count-up counters</h2><p>Final values live in the HTML; the count-up is visual only.</p></div></div>
+    <Grid min="12rem" gap="l">
+      <Counter value={120} suffix="+" label="Example label" icon="presentation" todo />
+      <Counter value={35} label="Example label" icon="landmark" todo />
+      <Counter value={4800} suffix="+" label="Example label" icon="users-round" todo />
+      <Counter value={98} suffix="%" label="Example label" icon="award" todo />
+    </Grid>
+  </Section>
+
+  <!-- ============================================================ Carousel -->
+  <Section id="carousel" aria-labelledby="carousel-h">
+    <div class="section-head"><div><p class="eyebrow">Interaction</p><h2 id="carousel-h">Carousel</h2><p>Native swipe with scroll-snap; arrows, dots, keyboard and pausable autoplay.</p></div></div>
+    <Carousel label="Example testimonials" perView={2} autoplay>
+      {[1, 2, 3, 4].map((n) => (
+        <li class="sg-slide">
+          <Icon name="quote" size="2rem" class="sg-slide__quote" />
+          <p class="sg-slide__text"><span class="todo">TODO: client testimonial {n}. Never invent quotes; publish only with permission.</span></p>
+          <p class="sg-slide__who"><strong>Name Surname</strong><span>Role, Organisation</span></p>
+        </li>
+      ))}
+    </Carousel>
+  </Section>
+
+  <!-- ============================================================ Tabs -->
+  <Section id="tabs" surface="alt" aria-labelledby="tabs-h">
+    <div class="section-head"><div><p class="eyebrow">Interaction</p><h2 id="tabs-h">Tabs</h2><p>Arrow keys, Home and End. Without JS, all panels show in sequence.</p></div></div>
+    <Tabs
+      label="Example tabs"
+      orientation="vertical"
+      tabs={[
+        { id: 'education', label: 'Educational Consultancy', icon: 'graduation-cap' },
+        { id: 'research', label: 'Research, Data and Policy', icon: 'chart-no-axes-combined' },
+        { id: 'training', label: 'Training', icon: 'presentation' },
+      ]}
+    >
+      <div slot="education" class="sg-tabpanel">
+        <Image src={photos.serviceEducation.src} alt={photos.serviceEducation.alt} widths={[400, 800]} sizes="(min-width: 64em) 30vw, 100vw" />
+        <div><h3>Educational Consultancy</h3><p>Planning, management and institutional performance.</p></div>
+      </div>
+      <div slot="research" class="sg-tabpanel">
+        <Image src={photos.serviceResearch.src} alt={photos.serviceResearch.alt} widths={[400, 800]} sizes="(min-width: 64em) 30vw, 100vw" />
+        <div><h3>Research, Data and Policy Support</h3><p>Evidence for informed decision-making.</p></div>
+      </div>
+      <div slot="training" class="sg-tabpanel">
+        <Image src={photos.serviceTraining.src} alt={photos.serviceTraining.alt} widths={[400, 800]} sizes="(min-width: 64em) 30vw, 100vw" />
+        <div><h3>Training and Human Capital</h3><p>Practical programmes that build lasting capability.</p></div>
+      </div>
+    </Tabs>
+  </Section>
+
+  <!-- ============================================================ Accordion -->
+  <Section id="accordion" aria-labelledby="accordion-h">
+    <div class="section-head"><div><p class="eyebrow">Interaction</p><h2 id="accordion-h">Accordion</h2><p>Native details/summary; one open at a time.</p></div></div>
+    <Accordion>
+      <AccordionItem title="Research Officer" icon="briefcase" name="sg-acc" open>
+        <Fragment slot="meta"><Badge tone="navy">Job</Badge><Badge tone="warning" icon="calendar">Apply by 30 Jan 2027</Badge></Fragment>
+        <p>Role summary and key responsibilities appear here.</p>
+      </AccordionItem>
+      <AccordionItem title="Communications Intern" icon="megaphone" name="sg-acc">
+        <Fragment slot="meta"><Badge>Internship</Badge></Fragment>
+        <p>Content for the second item.</p>
+      </AccordionItem>
+      <AccordionItem title="Volunteer research assistant" icon="hand-heart" name="sg-acc">
+        <p>Content for the third item.</p>
+      </AccordionItem>
+    </Accordion>
+  </Section>
+
+  <!-- ============================================================ Modal -->
+  <Section id="modal" surface="alt" aria-labelledby="modal-h">
+    <div class="section-head"><div><p class="eyebrow">Interaction</p><h2 id="modal-h">Modal</h2><p>Native dialog: focus trapped, Escape and backdrop close, focus returns.</p></div></div>
+    <Button data-modal-open="sg-modal" iconStart="user-round">Open team bio</Button>
+    <Modal id="sg-modal" title="Team member name">
+      <div class="sg-bio">
+        <span class="sg-bio__initials" aria-hidden="true">TM</span>
+        <div class="flow">
+          <p class="meta"><span>Role title</span></p>
+          <p><span class="todo">TODO: full biography from the CMS.</span></p>
+          <a class="text-link" href="https://www.linkedin.com/" rel="noopener"><Icon name="linkedin" /> LinkedIn profile</a>
+        </div>
+      </div>
+    </Modal>
+  </Section>
+
+  <!-- ============================================================ Lightbox -->
+  <Section id="lightbox" aria-labelledby="lightbox-h">
+    <div class="section-head"><div><p class="eyebrow">Interaction</p><h2 id="lightbox-h">Lightbox</h2><p>Arrow keys, Escape, swipe. Links open the image directly without JS.</p></div></div>
+    <ul role="list" class="sg-gallery">
+      {lightboxItems.map((p, i) => (
+        <li>
+          <a href={lightboxFull[i].src} data-lightbox="sg" data-caption={p.alt}>
+            <Image src={p.src} alt={p.alt} widths={[320, 640]} sizes="(min-width: 64em) 22vw, 45vw" />
+            <span class="sg-gallery__zoom" aria-hidden="true"><Icon name="zoom-in" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <Lightbox />
+  </Section>
+
+  <div id="cta">
+    <CTABand heading="Let’s work together" text="Let’s turn knowledge into solutions." />
+  </div>
+</BaseLayout>
+
+<style>
+  .sg-toc {
+    margin-block-start: var(--space-m);
+  }
+
+  .sg-toc ul {
+    --cluster-space: var(--space-2xs);
+  }
+
+  .sg-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding-inline: 0.9em;
+    border-radius: var(--radius-full);
+    background: rgb(255 255 255 / 0.08);
+    color: var(--white);
+    font-size: var(--step-xs);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+  }
+
+  .sg-toc a:hover {
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .sg-h3 {
+    margin-block-end: var(--space-s);
+    font-size: var(--step-md);
+  }
+
+  .sg-flush {
+    margin: 0;
+  }
+
+  .sg-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: var(--space-xs);
+  }
+
+  .sg-swatches li {
+    display: grid;
+    gap: 0.15em;
+    align-content: end;
+    min-height: 7.5rem;
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 0 1px rgb(10 31 68 / 0.08);
+    font-size: var(--step-xs);
+  }
+
+  .sg-swatches code {
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
+
+  .sg-pair {
+    display: inline-block;
+    padding: 0.3em 0.7em;
+    border-radius: var(--radius-xs);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .sg-fail {
+    color: var(--color-error);
+    font-weight: var(--weight-semibold);
+  }
+
+  .sg-surfaces {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: var(--space-s);
+  }
+
+  .sg-surface {
+    display: grid;
+    place-items: center;
+    min-height: 8rem;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: var(--weight-semibold);
+    font-size: var(--step-sm);
+  }
+
+  .sg-type li {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-s);
+    border-block-end: var(--border-hairline);
+  }
+
+  .sg-type__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    color: var(--color-text-muted);
+    font-size: var(--step-xs);
+  }
+
+  .sg-type__sample {
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .sg-display {
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .sg-radii,
+  .sg-shadows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .sg-radii li {
+    display: grid;
+    gap: var(--space-3xs);
+    font-size: var(--step-xs);
+  }
+
+  .sg-radii span {
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-block-end: var(--space-2xs);
+    background: var(--mint-200);
+    box-shadow: inset 0 0 0 2px var(--emerald-600);
+  }
+
+  .sg-shadows li {
+    display: grid;
+    place-items: center;
+    min-height: 6rem;
+    border-radius: var(--radius-md);
+    background: var(--white);
+    font-size: var(--step-xs);
+  }
+
+  .sg-space {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .sg-space li {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    align-items: center;
+    font-size: var(--step-xs);
+  }
+
+  .sg-space span {
+    height: 0.9rem;
+    border-radius: var(--radius-full);
+    background: var(--emerald-500);
+  }
+
+  .sg-dark {
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+  }
+
+  .sg-dark--inline {
+    display: inline-flex;
+    gap: var(--space-s);
+    padding: var(--space-s);
+  }
+
+  .sg-card-dark {
+    display: grid;
+    border-radius: var(--radius-md);
+  }
+
+  .sg-glass-bg {
+    display: inline-flex;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #16336b, #0f9d58);
+  }
+
+  .sg-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+    gap: var(--space-xs);
+  }
+
+  .sg-icons li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-2xs);
+    border-radius: var(--radius-md);
+    background: var(--cloud);
+    font-size: var(--step-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .sg-form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .sg-motif {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .sg-motif__item {
+    justify-items: center;
+    gap: var(--space-s);
+    color: var(--color-text-muted);
+    font-size: var(--step-sm);
+  }
+
+  .sg-motif__circle,
+  .sg-motif__pebble {
+    width: min(100%, 15rem);
+  }
+
+  .sg-motif__pebble {
+    aspect-ratio: 4 / 5;
+  }
+
+  .sg-motif__rings {
+    min-height: 15rem;
+    align-content: center;
+  }
+
+  .sg-reveal-card {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+    padding: var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sg-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--slate-600);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .sg-slide {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+    background: var(--cloud);
+  }
+
+  .sg-slide :global(.sg-slide__quote) {
+    color: var(--emerald-500);
+  }
+
+  .sg-slide__text {
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+  }
+
+  .sg-slide__who {
+    display: grid;
+    font-size: var(--step-sm);
+    color: var(--color-text-muted);
+  }
+
+  .sg-slide__who strong {
+    color: var(--color-text);
+  }
+
+  .sg-tabpanel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: var(--space-l);
+    align-items: center;
+    padding: var(--space-m);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sg-tabpanel img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .sg-tabpanel h3 {
+    margin-block-end: var(--space-2xs);
+  }
+
+  .sg-bio {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-m);
+    align-items: start;
+  }
+
+  .sg-bio__initials {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: var(--radius-round);
+    background: var(--mint-200);
+    color: var(--emerald-800);
+    font-family: var(--font-display);
+    font-size: var(--step-lg);
+    font-weight: var(--weight-bold);
+  }
+
+  .sg-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+    gap: var(--space-s);
+  }
+
+  .sg-gallery a {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+
+  .sg-gallery img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .sg-gallery a:hover img {
+    transform: scale(1.06);
+  }
+
+  .sg-gallery__zoom {
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-end: 0.75rem;
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    background: rgb(255 255 255 / 0.92);
+    color: var(--navy-950);
+  }
+</style>

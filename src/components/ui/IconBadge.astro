@@ -1,0 +1,23 @@
+---
+/** A Lucide icon inside a soft circular badge (mint by default). */
+import Icon from './Icon.astro';
+
+interface Props {
+  icon: string;
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'mint' | 'navy' | 'glass' | 'white';
+  /** Only when the badge stands alone and carries meaning. */
+  label?: string;
+  class?: string;
+}
+
+const { icon, size = 'md', tone = 'mint', label, class: className } = Astro.props;
+---
+
+<span
+  class:list={['icon-badge', className]}
+  data-size={size === 'md' ? undefined : size}
+  data-tone={tone === 'mint' ? undefined : tone}
+>
+  <Icon name={icon} label={label} stroke-width={1.75} />
+</span>

@@ -1,0 +1,136 @@
+---
+/**
+ * Grid of icon cards (principles, sectors, offerings, highlights).
+ * Not numbered — items are peers, not a sequence.
+ */
+import IconBadge from './IconBadge.astro';
+
+interface Item {
+  icon: string;
+  title: string;
+  text?: string;
+}
+
+interface Props {
+  items: ReadonlyArray<Item>;
+  /** Minimum card width before wrapping. */
+  min?: string;
+  /** Visual style. */
+  tone?: 'white' | 'cloud' | 'dark';
+  /** Icon badge tone. */
+  iconTone?: 'mint' | 'navy' | 'glass' | 'white';
+  /** Heading level for item titles. */
+  headingLevel?: 2 | 3 | 4;
+  /** Lay icon beside the title instead of above it. */
+  inline?: boolean;
+  class?: string;
+}
+
+const {
+  items,
+  min = '16rem',
+  tone = 'white',
+  iconTone = 'mint',
+  headingLevel = 3,
+  inline = false,
+  class: className,
+} = Astro.props;
+const H = `h${headingLevel}` as const;
+---
+
+<ul
+  role="list"
+  class:list={['feature-grid', className]}
+  data-tone={tone}
+  data-inline={inline || undefined}
+  style={`--fg-min: ${min}`}
+  data-reveal="stagger"
+>
+  {
+    items.map((it) => (
+      <li class="feature">
+        <IconBadge icon={it.icon} tone={iconTone} />
+        <div class="feature__body">
+          <H class="feature__title">{it.title}</H>
+          {it.text && <p class="feature__text">{it.text}</p>}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--fg-min), 100%), 1fr));
+    gap: var(--space-s);
+  }
+
+  .feature {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding: var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .feature:hover {
+    transform: var(--lift);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .feature:hover :global(.icon-badge) {
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  [data-tone='cloud'] .feature {
+    background: var(--cloud);
+    box-shadow: none;
+  }
+
+  [data-tone='cloud'] .feature:hover {
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+  }
+
+  [data-tone='dark'] .feature {
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  [data-tone='dark'] .feature:hover {
+    background: rgb(255 255 255 / 0.09);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  }
+
+  [data-inline] .feature {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .feature__body {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .feature__title {
+    font-size: var(--step-md);
+    font-weight: var(--weight-bold);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  [data-inline] .feature__title {
+    font-size: var(--step-base);
+  }
+
+  .feature__text {
+    color: var(--color-text-muted);
+    font-size: var(--step-sm);
+  }
+</style>

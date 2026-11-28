@@ -1,0 +1,169 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { photos } from '@/assets/images';
+import { careerTypeLabel, formatDate, getCareers, workModeLabel } from '@/lib/content';
+
+export const getStaticPaths = (async () => {
+  const { open, closed } = await getCareers();
+  return [
+    ...open.map((entry) => ({ params: { slug: entry.id }, props: { entry, isClosed: false } })),
+    ...closed.map((entry) => ({ params: { slug: entry.id }, props: { entry, isClosed: true } })),
+  ];
+}) satisfies GetStaticPaths;
+
+const { entry, isClosed } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const mailto = d.applyEmail ? `mailto:${d.applyEmail}?subject=${encodeURIComponent(`Application: ${d.title}`)}` : undefined;
+
+const facts = [
+  { icon: 'briefcase', label: 'Type', value: careerTypeLabel[d.type] },
+  { icon: 'map-pin', label: 'Location', value: d.location },
+  { icon: 'building', label: 'Working pattern', value: workModeLabel[d.workMode] },
+  { icon: 'calendar', label: 'Closing date', value: d.deadline ? formatDate(d.deadline) : 'Rolling applications' },
+];
+---
+
+<BaseLayout title={d.title} description={d.summary} noindex={isClosed}>
+  <PageHero title={d.title} intro={d.summary} image={photos.careersWorkspace} crumbs={[{ label: 'Careers', href: '/careers' }]}>
+    <div class="cluster hero-badges">
+      <Badge tone="glass">{careerTypeLabel[d.type]}</Badge>
+      {isClosed && <Badge tone="warning">Closed</Badge>}
+    </div>
+  </PageHero>
+
+  <Section aria-label="Role details">
+    <div class="role-layout">
+      <div class="prose" data-reveal="self"><Content /></div>
+
+      <aside class="apply" aria-labelledby="apply-title">
+        <dl class="apply__facts">
+          {
+            facts.map((f) => (
+              <div>
+                <span class="apply__icon">
+                  <Icon name={f.icon} />
+                </span>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <h2 id="apply-title" class="apply__title">How to apply</h2>
+        {
+          isClosed ? (
+            <div class="alert" data-tone="warning">
+              <Icon name="triangle-alert" />
+              <p>Applications for this role have closed.</p>
+            </div>
+          ) : (
+            <div class="apply__actions">
+              {d.applyUrl && (
+                <Button href={d.applyUrl} block icon="external-link" rel="noopener">
+                  Apply online <span class="visually-hidden">(external site)</span>
+                </Button>
+              )}
+              {mailto && (
+                <Button href={mailto} block iconStart="mail" variant={d.applyUrl ? 'secondary' : 'primary'}>
+                  Apply by email
+                </Button>
+              )}
+              {d.applyEmail && <p class="apply__email">Or send your CV and cover letter to {d.applyEmail}</p>}
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .hero-badges {
+    margin-block-start: var(--space-m);
+  }
+
+  .role-layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 64em) {
+    .role-layout {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+
+    .apply {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + var(--space-m));
+    }
+  }
+
+  .apply {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+  }
+
+  .apply__facts {
+    display: grid;
+    gap: var(--space-s);
+    padding-block-end: var(--space-m);
+    border-block-end: var(--border-hairline);
+  }
+
+  .apply__facts > div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-s);
+    align-items: center;
+  }
+
+  .apply__icon {
+    grid-row: span 2;
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--mint-200);
+    color: var(--emerald-600);
+  }
+
+  .apply__facts dt {
+    color: var(--slate-600);
+    font-size: var(--step-xs);
+  }
+
+  .apply__facts dd {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+  }
+
+  .apply__title {
+    font-size: var(--step-md);
+  }
+
+  .apply__actions {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .apply__email {
+    color: var(--slate-600);
+    font-size: var(--step-xs);
+    overflow-wrap: anywhere;
+  }
+</style>

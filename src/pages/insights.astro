@@ -1,0 +1,194 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import Card from '@/components/ui/Card.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import CollectionFilter from '@/components/site/CollectionFilter.astro';
+import EmptyState from '@/components/site/EmptyState.astro';
+import { photos } from '@/assets/images';
+import { formatDate, getInsights, insightTypeLabel, readingMinutes } from '@/lib/content';
+import { serviceImage } from '@/lib/serviceImages';
+
+const all = await getInsights();
+const featured = all.find((i) => i.data.featured);
+const rest = all.filter((i) => i !== featured);
+const imageFor = (i: (typeof all)[number]) =>
+  i.data.cover
+    ? { src: i.data.cover, alt: i.data.coverAlt ?? '' }
+    : i.data.services[0]
+      ? serviceImage[i.data.services[0]]
+      : photos.insightAnalyst;
+
+const plural: Record<string, string> = {
+  article: 'Articles',
+  research: 'Research',
+  'policy-brief': 'Policy briefs',
+  commentary: 'Commentary',
+};
+const types = (Object.keys(insightTypeLabel) as (keyof typeof insightTypeLabel)[]).filter((t) => rest.some((i) => i.data.type === t));
+---
+
+<!-- TODO: page intro copy from client; the intro below is the client's menu description. -->
+<BaseLayout
+  title="Insights"
+  description="Articles, research publications, policy briefs, thought leadership and professional commentary from Multisphere Solutions."
+>
+  <PageHero
+    title="Insights"
+    intro="Articles, research publications, policy briefs and professional commentary."
+    image={photos.insightAnalyst}
+  />
+
+  <Section aria-label="Publications">
+    {
+      all.length === 0 ? (
+        <EmptyState
+          icon="newspaper"
+          title="Our first publications are on the way"
+          text="Research, policy briefs and commentary will be published here."
+          linkLabel="Explore research and policy support"
+          linkHref="/services/research-data-policy"
+        />
+      ) : (
+        <>
+          {featured && (
+            <article class="featured" data-reveal="self">
+              <div class="featured__media">
+                <Image src={imageFor(featured).src} alt={imageFor(featured).alt} widths={[640, 960, 1280]} sizes="(min-width: 64em) 55vw, 100vw" />
+              </div>
+              <div class="featured__body">
+                <div class="cluster">
+                  <Badge tone="navy" icon="star">Featured</Badge>
+                  <Badge>{insightTypeLabel[featured.data.type]}</Badge>
+                </div>
+                <h2 class="featured__title">
+                  <a class="stretched-link" href={`/insights/${featured.id}`}>{featured.data.title}</a>
+                </h2>
+                <p class="featured__summary">{featured.data.summary}</p>
+                <p class="meta">
+                  <span>{formatDate(featured.data.publishDate)}</span>
+                  <span>{readingMinutes(featured.body)} min read</span>
+                </p>
+                <span class="text-link" aria-hidden="true">
+                  Read more <Icon name="arrow-right" />
+                </span>
+              </div>
+            </article>
+          )}
+
+          {rest.length > 0 && (
+            <>
+              <CollectionFilter
+                target="insights"
+                noun="insights"
+                search
+                searchLabel="Search insights"
+                groups={types.length > 1 ? [{ key: 'type', label: 'Filter by type', options: types.map((t) => ({ value: t, label: plural[t] })) }] : []}
+              />
+              <ul role="list" class="grid-cards" data-filter-list="insights">
+                {rest.map((i) => (
+                  <li data-type={i.data.type} data-search={`${i.data.title} ${i.data.summary}`}>
+                    <Card
+                      title={i.data.title}
+                      href={`/insights/${i.id}`}
+                      text={i.data.summary}
+                      image={imageFor(i)}
+                      badge={insightTypeLabel[i.data.type]}
+                      meta={[formatDate(i.data.publishDate), `${readingMinutes(i.body)} min read`]}
+                      headingLevel={2}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )
+    }
+  </Section>
+</BaseLayout>
+
+<style>
+  .featured {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    margin-block-end: var(--space-xl);
+    border-radius: var(--radius-xl);
+    background: var(--navy-950);
+    color: var(--white);
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .featured:hover {
+    transform: var(--lift);
+  }
+
+  @media (min-width: 56em) {
+    .featured {
+      grid-template-columns: 1.15fr 1fr;
+    }
+  }
+
+  .featured__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  @media (min-width: 56em) {
+    .featured__media {
+      aspect-ratio: auto;
+      min-height: 24rem;
+    }
+  }
+
+  .featured__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .featured:hover .featured__media :global(img) {
+    transform: scale(1.04);
+  }
+
+  .featured__body {
+    display: grid;
+    align-content: center;
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-l);
+    background: var(--texture-dots), var(--glow-emerald);
+    --color-text-muted: var(--navy-300);
+    --color-link: var(--emerald-400);
+  }
+
+  .featured__title {
+    font-size: var(--step-xl);
+    color: var(--white);
+  }
+
+  .featured__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .featured__summary {
+    color: var(--navy-100);
+  }
+
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .grid-cards > li {
+    display: grid;
+  }
+</style>

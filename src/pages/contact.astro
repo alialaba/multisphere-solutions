@@ -1,0 +1,305 @@
+---
+/**
+ * Contact: form card + contact detail cards + "what happens next".
+ * The form is wired to Web3Forms in Phase 5; until then it does not send.
+ * `?service=<slug>` (from service pages) preselects the enquiry type.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+import { photos } from '@/assets/images';
+import { services, site, telHref } from '@/config/site';
+
+const { email, phones, address, hours } = site.contact;
+const topics = [
+  { value: 'general', label: 'General enquiry' },
+  ...services.map((s) => ({ value: s.slug, label: s.title })),
+  { value: 'partnership', label: 'Partnership or collaboration' },
+  { value: 'careers', label: 'Careers' },
+  { value: 'media', label: 'Media' },
+];
+
+const details: { icon: string; label: string; links?: { text: string; href: string }[]; text?: string; todo: string }[] = [
+  { icon: 'mail', label: 'Email', links: email ? [{ text: email, href: `mailto:${email}` }] : [], todo: 'TODO: email address' },
+  { icon: 'phone', label: 'Phone', links: phones.map((ph) => ({ text: ph, href: telHref(ph) })), todo: 'TODO: phone number' },
+  { icon: 'map-pin', label: 'Office', text: address, todo: 'TODO: office address' },
+  { icon: 'clock', label: 'Hours', text: hours, todo: 'TODO: office hours' },
+];
+
+// A real sequence, so numbered steps are appropriate here.
+const steps = [
+  { icon: 'mail-check', text: 'We acknowledge your message.' },
+  { icon: 'messages-square', text: 'A consultant arranges a conversation about your needs.' },
+  { icon: 'file-text', text: 'We propose an approach tailored to your context.' },
+];
+---
+
+<BaseLayout title="Contact us" description="Contact Multisphere Solutions to discuss your needs." contactBand={false}>
+  <PageHero title="Contact us" intro="Tell us about your organisation and goals. Let’s explore how we can help." image={photos.contactConsultation} />
+
+  <Section aria-label="Contact form and details">
+    <div class="contact">
+      <div class="form-card" data-reveal="self">
+        <h2 class="form-card__title">Send us a message</h2>
+        <p class="form-card__note">Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+
+        <!-- TODO (Phase 5): connect to Web3Forms. -->
+        <form class="form" method="post" action="#" data-contact-form novalidate>
+          <div class="form__row">
+            <div class="field">
+              <label for="cf-name">Full name <span class="field__required" aria-hidden="true">*</span></label>
+              <input class="input" id="cf-name" name="name" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="cf-email">Email address <span class="field__required" aria-hidden="true">*</span></label>
+              <input class="input" id="cf-email" name="email" type="email" autocomplete="email" required />
+            </div>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="cf-org">Organisation</label>
+              <input class="input" id="cf-org" name="organisation" autocomplete="organization" />
+            </div>
+            <div class="field">
+              <label for="cf-phone">Phone</label>
+              <input class="input" id="cf-phone" name="phone" type="tel" autocomplete="tel" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="cf-topic">What is your enquiry about?</label>
+            <select class="select" id="cf-topic" name="topic" data-topic>
+              {topics.map((t) => <option value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="cf-message">Message <span class="field__required" aria-hidden="true">*</span></label>
+            <textarea class="textarea" id="cf-message" name="message" rows="6" required aria-describedby="cf-message-hint"></textarea>
+            <p class="field__hint" id="cf-message-hint">Timelines, locations or documents help us prepare.</p>
+          </div>
+          <label class="choice">
+            <input type="checkbox" name="consent" required />
+            <span>I agree that Multisphere Solutions may store my details to respond to this enquiry. <span aria-hidden="true">*</span></span>
+          </label>
+          <Button type="submit" size="lg" icon="send">Send message</Button>
+        </form>
+      </div>
+
+      <aside class="side" aria-label="Contact details">
+        <ul role="list" class="details" data-reveal="stagger">
+          {
+            details.map((d) => (
+              <li class="detail">
+                <IconBadge icon={d.icon} />
+                <span class="detail__text">
+                  <span class="detail__label">{d.label}</span>
+                  {d.links && d.links.length > 0 ? (
+                    <span class="detail__links">
+                      {d.links.map((l) => <a href={l.href}>{l.text}</a>)}
+                    </span>
+                  ) : d.text ? (
+                    <span>{d.text}</span>
+                  ) : (
+                    <span class="todo">{d.todo}</span>
+                  )}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="next" data-surface="inverse" data-reveal="self">
+          <h2 class="next__title">What happens next</h2>
+          <ol class="next__steps">
+            {
+              steps.map((s) => (
+                <li>
+                  <span class="next__icon">
+                    <Icon name={s.icon} />
+                  </span>
+                  {s.text}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 64em) {
+    .contact {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .form-card {
+    padding: var(--space-l) var(--space-m-xl);
+    border-radius: var(--radius-xl);
+    background: var(--white);
+    box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line);
+  }
+
+  .form-card__title {
+    font-size: var(--step-xl);
+  }
+
+  .form-card__note {
+    margin-block: var(--space-2xs) var(--space-l);
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .form :global(.btn) {
+    justify-self: start;
+  }
+
+  .side {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .details {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .detail {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    background: var(--cloud);
+  }
+
+  .detail__text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .detail__label {
+    color: var(--slate-600);
+    font-size: var(--step-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .detail__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-s);
+  }
+
+  .detail__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-weight: var(--weight-semibold);
+  }
+
+  .next {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-lg);
+    background: var(--texture-dots), var(--glow-emerald), var(--navy-950);
+  }
+
+  .next__title {
+    font-size: var(--step-lg);
+  }
+
+  .next__steps {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .next__steps li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    color: var(--navy-100);
+    counter-increment: step;
+  }
+
+  .next__icon {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: rgb(52 211 153 / 0.15);
+    color: var(--emerald-400);
+  }
+
+  .next__icon::after {
+    content: counter(step);
+    position: absolute;
+    inset-block-start: -0.3rem;
+    inset-inline-end: -0.3rem;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    color: var(--navy-950);
+    font-size: 0.7rem;
+    font-weight: var(--weight-bold);
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    // Preselect the enquiry type from ?service=<slug>.
+    const select = document.querySelector<HTMLSelectElement>('[data-topic]');
+    const wanted = new URLSearchParams(location.search).get('service');
+    if (select && wanted && [...select.options].some((o) => o.value === wanted)) select.value = wanted;
+
+    // TODO (Phase 5): replace with Web3Forms submission and validation messages.
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      let note = form.querySelector<HTMLElement>('.form__note');
+      if (!note) {
+        note = document.createElement('div');
+        note.className = 'alert form__note';
+        note.dataset.tone = 'warning';
+        note.setAttribute('role', 'status');
+        form.append(note);
+      }
+      note.textContent = 'The contact form is not connected yet (TODO, Phase 5). Your message was not sent.';
+    });
+  });
+</script>

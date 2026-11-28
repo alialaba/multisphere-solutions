@@ -1,0 +1,95 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import Card from '@/components/ui/Card.astro';
+import CollectionFilter from '@/components/site/CollectionFilter.astro';
+import EmptyState from '@/components/site/EmptyState.astro';
+import { photos } from '@/assets/images';
+import { services } from '@/config/site';
+import { formatPeriod, getProjects } from '@/lib/content';
+import { serviceImage } from '@/lib/serviceImages';
+
+const projects = await getProjects();
+const shortName = (slug: string) => services.find((s) => s.slug === slug)?.short ?? '';
+const usedServices = services.filter((s) => projects.some((p) => p.data.services.includes(s.slug)));
+---
+
+<!-- TODO: page intro copy from client; the intro below is the client's menu description. -->
+<BaseLayout title="Projects" description="Current and completed projects, collaborations and selected engagements by Multisphere Solutions.">
+  <PageHero
+    title="Projects"
+    intro="Current and completed projects, collaborations and selected engagements."
+    image={photos.projectLectureHall}
+  />
+
+  <Section aria-label="Projects">
+    {
+      projects.length === 0 ? (
+        <EmptyState
+          icon="folder-open"
+          title="Project profiles are being prepared"
+          text="Details of our current and completed engagements will be published here."
+          linkLabel="Explore our services"
+          linkHref="/services"
+        />
+      ) : (
+        <>
+          <CollectionFilter
+            target="projects"
+            noun="projects"
+            groups={[
+              {
+                key: 'status',
+                label: 'Filter by status',
+                short: 'Status',
+                options: [
+                  { value: 'current', label: 'Current' },
+                  { value: 'completed', label: 'Completed' },
+                ],
+              },
+              ...(usedServices.length > 1
+                ? [{ key: 'service', label: 'Filter by service area', short: 'Service', options: usedServices.map((s) => ({ value: s.slug, label: s.short })) }]
+                : []),
+            ]}
+          />
+          <ul role="list" class="grid-cards" data-filter-list="projects">
+            {projects.map((p) => (
+              <li
+                data-status={p.data.status}
+                data-service={p.data.services.join(' ')}
+                data-search={`${p.data.title} ${p.data.summary}`}
+              >
+                <Card
+                  title={p.data.title}
+                  href={`/projects/${p.id}`}
+                  text={p.data.summary}
+                  image={p.data.cover ? { src: p.data.cover, alt: p.data.coverAlt ?? '' } : serviceImage[p.data.services[0]]}
+                  badge={shortName(p.data.services[0])}
+                  meta={[
+                    p.data.status === 'current' ? 'Current' : 'Completed',
+                    ...(p.data.location ? [p.data.location] : []),
+                    formatPeriod(p.data.startDate, p.data.endDate),
+                  ]}
+                  ratio="4 / 3"
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </Section>
+</BaseLayout>
+
+<style>
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .grid-cards > li {
+    display: grid;
+  }
+</style>

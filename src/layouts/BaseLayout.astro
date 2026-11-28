@@ -1,0 +1,95 @@
+---
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/figtree/wght.css';
+import '@/styles/global.css';
+import displayLatin from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
+import bodyLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import { site } from '@/config/site';
+import Header from '@/components/site/Header.astro';
+import Footer from '@/components/site/Footer.astro';
+import BackToTop from '@/components/site/BackToTop.astro';
+import RevealScript from '@/components/site/RevealScript.astro';
+import { ClientRouter } from 'astro:transitions';
+import ContactBand from '@/components/ui/CTABand.astro';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  /** Page title; the site name is appended unless it is the homepage. */
+  title?: string;
+  description?: string;
+  /** Absolute or root-relative path to a 1200×630 image. */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  /** Extra class on <body>, e.g. to opt a page into a different header style. */
+  bodyClass?: string;
+  /** Closing contact band above the footer: false to hide, or override its text. */
+  contactBand?: boolean | ComponentProps<typeof ContactBand>;
+}
+
+const {
+  title,
+  description = site.description,
+  ogImage = '/og-default.png', // TODO: create in Phase 5
+  ogType = 'website',
+  noindex = false,
+  bodyClass,
+  contactBand = true,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Marks JS availability; re-applied after each view-transition swap (the router replaces <html> attributes). -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="preload" href={displayLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyLatin} as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a1f44" />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={site.locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <ClientRouter fallback="swap" />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+      {contactBand && <ContactBand {...(typeof contactBand === 'object' ? contactBand : {})} />}
+    </main>
+    <Footer />
+    <BackToTop />
+    <RevealScript />
+  </body>
+</html>
+
+<style is:global>
+  main:focus {
+    outline: none;
+  }
+</style>

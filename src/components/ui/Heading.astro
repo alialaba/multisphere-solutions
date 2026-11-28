@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
+type Size = 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+
+type Props = HTMLAttributes<'h1'> & {
+  /** Semantic level — controls the document outline. */
+  level: Level;
+  /** Visual size — decoupled from level so outline and design don't fight. */
+  size?: Size;
+  /** Sans variant for small UI headings. */
+  sans?: boolean;
+};
+
+const { level, size, sans = false, class: className, style, ...rest } = Astro.props;
+const Tag = `h${level}` as const;
+const sizeStyle = size ? `font-size: var(--step-${size});` : undefined;
+---
+
+<Tag
+  class:list={['heading', { 'heading--sans': sans }, className]}
+  style={[sizeStyle, style].filter(Boolean).join(' ') || undefined}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  .heading--sans {
+    font-family: var(--font-sans);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0;
+    line-height: var(--leading-ui);
+  }
+</style>

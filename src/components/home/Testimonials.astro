@@ -1,0 +1,131 @@
+---
+/**
+ * Testimonials carousel: arrows, dots, swipe, autoplay that pauses on
+ * hover/focus. Uses published testimonials from the CMS; until there are any,
+ * shows TODO placeholders (never invented quotes).
+ */
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Carousel from '@/components/ui/Carousel.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getTestimonials, initials } from '@/lib/content';
+
+const real = await getTestimonials();
+const items =
+  real.length > 0
+    ? real.map((t) => ({
+        quote: t.data.quote,
+        name: t.data.name,
+        role: [t.data.role, t.data.organisation].filter(Boolean).join(', '),
+        todo: false,
+      }))
+    : [1, 2, 3].map(() => ({
+        quote: 'TODO: client testimonial. Publish only real quotes, with the person’s permission.',
+        name: 'TODO: Name',
+        role: 'TODO: Role, Organisation',
+        todo: true,
+      }));
+---
+
+<Section aria-labelledby="testimonials-title">
+  <SectionHeader id="testimonials-title" eyebrow="Testimonials" title="What our clients say" align="center" />
+  <div data-reveal="self">
+    <Carousel label="Client testimonials" perView={2} autoplay interval={7000}>
+      {
+        items.map((t) => (
+          <li class="quote-card" class:list={{ 'is-placeholder': t.todo }}>
+            <Icon name="quote" size="2.25rem" class="quote-card__mark" />
+            <blockquote class="quote-card__text">
+              <p>{t.quote}</p>
+            </blockquote>
+            <p class="quote-card__who">
+              <span class="quote-card__avatar" aria-hidden="true">
+                {t.todo ? '?' : initials(t.name)}
+              </span>
+              <span>
+                <strong>{t.name}</strong>
+                <span>{t.role}</span>
+              </span>
+            </p>
+          </li>
+        ))
+      }
+    </Carousel>
+  </div>
+</Section>
+
+<style>
+  .quote-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+    background: var(--cloud);
+    overflow: hidden;
+  }
+
+  .quote-card::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -3rem;
+    inset-inline-end: -3rem;
+    width: 9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--mint-200);
+    opacity: 0.6;
+  }
+
+  .quote-card :global(.quote-card__mark) {
+    position: relative;
+    z-index: 1;
+    color: var(--emerald-500);
+  }
+
+  .quote-card__text {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-medium);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  .quote-card__who {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--step-sm);
+  }
+
+  .quote-card__who > span:last-child {
+    display: grid;
+    color: var(--slate-600);
+  }
+
+  .quote-card__who strong {
+    color: var(--navy-950);
+  }
+
+  .quote-card__avatar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--navy-950);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+  }
+
+  .is-placeholder .quote-card__text p,
+  .is-placeholder .quote-card__who > span:last-child {
+    outline: 1.5px dashed var(--amber-800);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+/**
+ * Featured projects: image cards with category tag and hover zoom.
+ * Uses projects marked `featured` in the CMS. Until any exist, shows clearly
+ * marked TODO placeholder cards (no invented project or client names).
+ */
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import { photos } from '@/assets/images';
+import { services } from '@/config/site';
+import { getProjects, formatPeriod } from '@/lib/content';
+import { serviceImage } from '@/lib/serviceImages';
+
+const shortName = (slug: string) => services.find((s) => s.slug === slug)?.short ?? '';
+
+const all = await getProjects();
+const featured = (all.some((p) => p.data.featured) ? all.filter((p) => p.data.featured) : all).slice(0, 3);
+
+const placeholders = [
+  { image: photos.projectClassroom, badge: 'Education', title: 'TODO: Featured project title' },
+  { image: photos.projectLectureHall, badge: 'Research & Policy', title: 'TODO: Featured project title' },
+  { image: photos.projectDigitalSkills, badge: 'Training', title: 'TODO: Featured project title' },
+];
+---
+
+<Section aria-labelledby="projects-title">
+  <SectionHeader
+    id="projects-title"
+    eyebrow="Featured projects"
+    title="Work that strengthens institutions"
+    action={{ label: 'All projects', href: '/projects' }}
+  />
+  <div class="projects" data-reveal="stagger">
+    {
+      featured.length > 0
+        ? featured.map((p) => (
+            <Card
+              title={p.data.title}
+              href={`/projects/${p.id}`}
+              text={p.data.summary}
+              image={p.data.cover ? { src: p.data.cover, alt: p.data.coverAlt ?? '' } : serviceImage[p.data.services[0]]}
+              badge={shortName(p.data.services[0])}
+              meta={[p.data.status === 'current' ? 'Current' : 'Completed', formatPeriod(p.data.startDate, p.data.endDate)]}
+              ratio="4 / 3"
+            />
+          ))
+        : placeholders.map((p) => (
+            <Card
+              title={p.title}
+              href="/projects"
+              text="TODO: one-line project summary from the CMS."
+              image={p.image}
+              badge={p.badge}
+              meta={['TODO: status', 'TODO: dates']}
+              ratio="4 / 3"
+              class="is-placeholder"
+            />
+          ))
+    }
+  </div>
+</Section>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .projects :global(.is-placeholder .card__title),
+  .projects :global(.is-placeholder .card__text),
+  .projects :global(.is-placeholder .meta) {
+    outline: 1.5px dashed var(--amber-800);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+</style>

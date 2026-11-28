@@ -1,0 +1,245 @@
+---
+/**
+ * CREST values as five interactive cards.
+ * Wide screens: a row where the active card expands to reveal its definition
+ * (hover, focus or click). Small screens: stacked, every definition visible.
+ * Each card is a disclosure button (aria-expanded) controlling its text.
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Value {
+  term: string;
+  icon: string;
+  text: string;
+}
+
+interface Props {
+  values: ReadonlyArray<Value>;
+}
+
+const { values } = Astro.props;
+---
+
+<ul role="list" class="crest" data-crest>
+  {
+    values.map((v, i) => (
+      <li class="crest-card" data-active={i === 0 || undefined}>
+        <button
+          type="button"
+          class="crest-card__head"
+          aria-expanded={i === 0 ? 'true' : 'false'}
+          aria-controls={`crest-${i}`}
+        >
+          <span class="crest-card__letter" aria-hidden="true">
+            {v.term[0]}
+          </span>
+          <span class="crest-card__icon">
+            <Icon name={v.icon} size="1.5rem" />
+          </span>
+          <span class="crest-card__term">{v.term}</span>
+        </button>
+        <p class="crest-card__text" id={`crest-${i}`}>
+          {v.text}
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .crest {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .crest-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition:
+      flex-grow var(--duration-slow) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .crest-card__head {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: var(--space-s);
+    width: 100%;
+    padding: var(--space-m) var(--space-m) var(--space-2xs);
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .crest-card__letter {
+    font-family: var(--font-display);
+    font-size: var(--step-3xl);
+    font-weight: var(--weight-heavy);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: var(--emerald-600);
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  .crest-card__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--mint-200);
+    color: var(--emerald-600);
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  .crest-card__term {
+    font-family: var(--font-display);
+    font-size: var(--step-md);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.015em;
+  }
+
+  .crest-card__text {
+    padding: 0 var(--space-m) var(--space-m);
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  /* Active card: navy with mint letter */
+  .crest-card[data-active] {
+    background: var(--navy-950);
+    color: var(--white);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .crest-card[data-active] .crest-card__letter {
+    color: var(--emerald-400);
+  }
+
+  .crest-card[data-active] .crest-card__icon {
+    background: rgb(52 211 153 / 0.15);
+    color: var(--emerald-400);
+  }
+
+  .crest-card[data-active] .crest-card__text {
+    color: var(--navy-100);
+  }
+
+  .crest-card__head:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--radius-lg);
+  }
+
+  .crest-card[data-active] .crest-card__head:focus-visible {
+    outline-color: var(--color-focus-on-dark);
+  }
+
+  /* ------------------------------------------------------------ Wide: expanding row */
+  @media (min-width: 64em) {
+    .crest {
+      display: flex;
+      gap: var(--space-s);
+      min-height: 24rem;
+    }
+
+    .crest-card {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .crest-card[data-active] {
+      flex-grow: 2.6;
+    }
+
+    .crest-card__head {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: var(--space-s);
+      height: 100%;
+      padding: var(--space-m);
+    }
+
+    .crest-card__letter {
+      font-size: clamp(3.5rem, 2rem + 3vw, 5.5rem);
+    }
+
+    .crest-card__term {
+      align-self: end;
+      font-size: var(--step-md);
+      hyphens: auto;
+    }
+
+    .crest-card:not([data-active]) .crest-card__term {
+      font-size: var(--step-base);
+    }
+
+    .crest-card__text {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition:
+        opacity var(--duration-base) var(--ease-out),
+        max-height var(--duration-slow) var(--ease-out);
+    }
+
+    .crest-card[data-active] .crest-card__text {
+      max-height: 12rem;
+      opacity: 1;
+    }
+
+    /* Collapsed text is removed from the accessibility tree while hidden */
+    .crest-card:not([data-active]) .crest-card__text {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crest-card,
+    .crest-card__text {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad, once } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-crest]').forEach((root) => {
+      if (!once(root)) return;
+      const cards = [...root.querySelectorAll<HTMLElement>('.crest-card')];
+      const wide = window.matchMedia('(min-width: 64em)');
+
+      const activate = (i: number) =>
+        cards.forEach((c, j) => {
+          c.toggleAttribute('data-active', i === j);
+          c.querySelector('button')!.setAttribute('aria-expanded', String(i === j || !wide.matches));
+        });
+
+      cards.forEach((c, i) => {
+        const btn = c.querySelector('button')!;
+        btn.addEventListener('click', () => activate(i));
+        btn.addEventListener('focus', () => wide.matches && activate(i));
+        c.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && wide.matches && activate(i));
+      });
+
+      // On small screens every definition is visible, so report all as expanded.
+      const sync = () => activate(Math.max(0, cards.findIndex((c) => c.hasAttribute('data-active'))));
+      wide.addEventListener('change', sync);
+      sync();
+    });
+  });
+</script>

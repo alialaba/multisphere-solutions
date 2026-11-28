@@ -1,0 +1,55 @@
+---
+/**
+ * Impact numbers on deep navy with count-up.
+ * TODO: every value and label below is a PLACEHOLDER. Replace with verified
+ * figures from the client, then set `todo: false`. Never publish invented numbers.
+ */
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Counter from '@/components/ui/Counter.astro';
+
+// value: null until the client supplies a verified figure (renders "—" + TODO tag).
+const stats: { value: number | null; suffix: string; label: string; icon: string; todo: boolean }[] = [
+  { value: null, suffix: '+', label: 'Projects delivered', icon: 'clipboard-check', todo: true },
+  { value: null, suffix: '+', label: 'Professionals trained', icon: 'users-round', todo: true },
+  { value: null, suffix: '+', label: 'Partner institutions', icon: 'landmark', todo: true },
+  { value: null, suffix: '', label: 'States and countries reached', icon: 'map', todo: true },
+];
+---
+
+<Section surface="inverse" aria-labelledby="impact-title">
+  <span class="rings impact__rings" aria-hidden="true"></span>
+  <SectionHeader
+    id="impact-title"
+    eyebrow="Impact at a glance"
+    title="Measured by the difference we make"
+    text="Results from engagements across education, research, training and communication."
+    action={{ label: 'See our impact', href: '/impact' }}
+  />
+  <div class="impact__grid" data-reveal="stagger">
+    {stats.map((s) => <Counter value={s.value} suffix={s.suffix} label={s.label} icon={s.icon} todo={s.todo} />)}
+  </div>
+</Section>
+
+<style>
+  .impact__rings {
+    --rings-size: clamp(14rem, 30vw, 26rem);
+    --rings-color: rgb(52 211 153 / 0.18);
+    inset-block-start: -10%;
+    inset-inline-end: -6%;
+    z-index: -1;
+  }
+
+  .impact__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .impact__grid > :global(*) {
+    padding: var(--space-m);
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+</style>

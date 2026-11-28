@@ -1,0 +1,159 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import MediaSplit from '@/components/ui/MediaSplit.astro';
+import FeatureGrid from '@/components/ui/FeatureGrid.astro';
+import IconBadge from '@/components/ui/IconBadge.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { photos } from '@/assets/images';
+import { services } from '@/config/site';
+import { serviceImage } from '@/lib/serviceImages';
+
+const approach = [
+  { icon: 'search-check', title: 'Evidence-informed practice', text: 'Credible information and sound professional judgement.' },
+  { icon: 'user-round-check', title: 'Client-centred solutions', text: 'Understanding each client’s needs before responding.' },
+  { icon: 'handshake', title: 'Collaborative engagement', text: 'Shared understanding and ownership with stakeholders.' },
+  { icon: 'award', title: 'Professional excellence', text: 'Quality, integrity and accountability in our work.' },
+  { icon: 'sprout', title: 'Sustainable impact', text: 'Solutions that stay useful beyond the assignment.' },
+];
+---
+
+<BaseLayout
+  title="Our services"
+  description="Educational consultancy; research, data and policy support; training and human capital development; HR and organisational development; and digital marketing and communication."
+  contactBand={{
+    heading: 'Let’s turn knowledge into solutions',
+    text: 'Improving an institution, needing research support, building capacity or growing your digital presence? Let’s talk.',
+    ctaLabel: 'Contact us to discuss your needs',
+  }}
+>
+  <PageHero
+    title="Our services"
+    intro="Multidisciplinary services that strengthen capacity, improve decision-making and deliver sustainable results."
+    image={photos.heroCollaboration}
+  >
+    <nav class="jump" aria-label="Service areas on this page">
+      <ul role="list">
+        {
+          services.map((s) => (
+            <li>
+              <a href={`#${s.slug}`}>
+                <Icon name={s.icon} /> {s.short}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHero>
+
+  {
+    services.map((s, i) => (
+      <Section surface={i % 2 ? 'alt' : 'default'} aria-labelledby={`${s.slug}-title`} id={s.slug} class="service-section">
+        <MediaSplit image={serviceImage[s.slug]} reverse={i % 2 === 1} accent={i % 2 ? 'rings' : 'mint'}>
+          <IconBadge icon={s.icon} size="lg" slot="media" class="service-section__badge" tone="navy" />
+          <h2 id={`${s.slug}-title`}>{s.title}</h2>
+          <p class="text-lead">{s.intro}</p>
+          <ul role="list" class="offerings">
+            {s.offerings.map((o) => (
+              <li>
+                <Icon name="circle-check" />
+                <span>{o}</span>
+              </li>
+            ))}
+          </ul>
+          <Button href={`/services/${s.slug}`} icon="arrow-right" variant="secondary">
+            More about {s.short}
+          </Button>
+        </MediaSplit>
+      </Section>
+    ))
+  }
+
+  <Section surface="inverse" aria-labelledby="approach-title">
+    <SectionHeader
+      id="approach-title"
+      eyebrow="Our approach"
+      title="Grounded in knowledge, shaped by context"
+      text="Effective professional services should be directed towards meaningful results."
+    />
+    <FeatureGrid items={approach} tone="dark" iconTone="glass" min="13rem" />
+  </Section>
+</BaseLayout>
+
+<style>
+  .jump {
+    margin-block-start: var(--space-m);
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--touch-target);
+    padding-inline: 0.9em 1.1em;
+    border-radius: var(--radius-full);
+    background: rgb(255 255 255 / 0.1);
+    color: var(--white);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(6px);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .jump a:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .jump a :global(svg) {
+    color: var(--emerald-400);
+  }
+
+  .service-section {
+    scroll-margin-block-start: var(--header-height);
+  }
+
+  :global(.service-section__badge) {
+    position: absolute;
+    inset-block-end: 2%;
+    inset-inline-end: 6%;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .offerings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    gap: var(--space-2xs) var(--space-s);
+    width: 100%;
+  }
+
+  .offerings li {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: start;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-sm);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+  }
+
+  .offerings li :global(svg) {
+    flex-shrink: 0;
+    width: 1.25em;
+    height: 1.25em;
+    margin-block-start: 0.05em;
+    color: var(--emerald-500);
+  }
+</style>

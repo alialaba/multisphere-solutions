@@ -1,0 +1,262 @@
+---
+/**
+ * Team: grouped cards with photo (or initials). Clicking a card opens a modal
+ * with the full biography and LinkedIn link. No stock portraits are used as
+ * placeholders, so nobody mistakes a stock face for a real staff member.
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Modal from '@/components/ui/Modal.astro';
+import Icon from '@/components/ui/Icon.astro';
+import EmptyState from '@/components/site/EmptyState.astro';
+import { photos } from '@/assets/images';
+import { getTeam, initials, teamGroupLabel } from '@/lib/content';
+
+const team = await getTeam();
+const groupIntro: Record<string, string> = {
+  board: 'Governance and strategic direction.',
+  consultant: 'Specialists leading our engagements.',
+  associate: 'Professionals and researchers who extend our expertise.',
+};
+const groups = (Object.keys(teamGroupLabel) as (keyof typeof teamGroupLabel)[])
+  .map((g) => ({ key: g, label: teamGroupLabel[g], members: team.filter((m) => m.data.group === g) }))
+  .filter((g) => g.members.length > 0);
+
+const bios = new Map(await Promise.all(team.map(async (m) => [m.id, (await render(m)).Content] as const)));
+const hasBody = (id: string) => !!team.find((m) => m.id === id)?.body?.trim();
+---
+
+<BaseLayout title="Our team" description="The Board of Directors, consultants, and professional and research associates of Multisphere Solutions.">
+  <PageHero
+    title="Our team"
+    intro="Board, consultants, and professional and research associates."
+    image={photos.heroAudience}
+    crumbs={[{ label: 'About', href: '/about' }]}
+  />
+
+  {
+    groups.length === 0 ? (
+      <Section>
+        <EmptyState
+          icon="users-round"
+          title="Team profiles are coming soon"
+          text="Profiles of our board, consultants and associates will be published here."
+          linkLabel="About Multisphere"
+          linkHref="/about"
+        />
+      </Section>
+    ) : (
+      groups.map((g, gi) => (
+        <Section surface={gi % 2 ? 'alt' : 'default'} aria-labelledby={`group-${g.key}`}>
+          <SectionHeader id={`group-${g.key}`} title={g.label} text={groupIntro[g.key]} />
+          <ul role="list" class="people" data-reveal="stagger">
+            {g.members.map((m) => {
+              const Bio = bios.get(m.id)!;
+              const modalId = `bio-${m.id}`;
+              return (
+                <li class="person" id={m.id}>
+                  <div class="person__photo">
+                    {m.data.photo ? (
+                      <Image
+                        src={m.data.photo}
+                        alt={m.data.photoAlt ?? `Portrait of ${m.data.name}`}
+                        widths={[320, 480, 640]}
+                        sizes="(min-width: 64em) 22vw, (min-width: 40em) 45vw, 90vw"
+                      />
+                    ) : (
+                      <span class="person__initials" aria-hidden="true">
+                        {initials(m.data.name)}
+                      </span>
+                    )}
+                  </div>
+                  <div class="person__body">
+                    <h3 class="person__name">
+                      <button type="button" class="person__open" data-modal-open={modalId}>
+                        {m.data.name}
+                      </button>
+                    </h3>
+                    <p class="person__role">{m.data.role}</p>
+                    <span class="person__more" aria-hidden="true">
+                      View profile <Icon name="arrow-right" />
+                    </span>
+                  </div>
+                  <Modal id={modalId} title={m.data.name} size="lg">
+                    <div class="bio">
+                      <div class="bio__photo">
+                        {m.data.photo ? (
+                          <Image src={m.data.photo} alt="" widths={[320, 480]} sizes="14rem" />
+                        ) : (
+                          <span class="person__initials" aria-hidden="true">
+                            {initials(m.data.name)}
+                          </span>
+                        )}
+                      </div>
+                      <div class="bio__text">
+                        <p class="badge">{m.data.role}</p>
+                        {m.data.shortBio && <p class="text-lead">{m.data.shortBio}</p>}
+                        {hasBody(m.id) && (
+                          <div class="prose">
+                            <Bio />
+                          </div>
+                        )}
+                        {m.data.linkedin && (
+                          <a class="btn" data-variant="secondary" data-size="sm" href={m.data.linkedin} rel="noopener" target="_blank">
+                            <Icon name="linkedin" /> LinkedIn profile <span class="visually-hidden">(opens in a new tab)</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </Modal>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      ))
+    )
+  }
+</BaseLayout>
+
+<style>
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    gap: var(--space-m);
+  }
+
+  .person {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .person:hover,
+  .person:focus-within {
+    transform: var(--lift);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .person__photo {
+    aspect-ratio: 4 / 4.4;
+    overflow: hidden;
+    background: linear-gradient(145deg, var(--navy-700), var(--navy-950));
+  }
+
+  .person__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .person:hover .person__photo :global(img) {
+    transform: scale(1.05);
+  }
+
+  .person__initials {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-display);
+    font-size: var(--step-3xl);
+    font-weight: var(--weight-heavy);
+    letter-spacing: -0.03em;
+    color: var(--emerald-400);
+  }
+
+  .person__body {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-m);
+  }
+
+  .person__name {
+    font-size: var(--step-md);
+    line-height: 1.2;
+  }
+
+  /* The name is the button; its ::after makes the whole card clickable */
+  .person__open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .person__open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .person__open:focus-visible {
+    outline: none;
+  }
+
+  .person:has(.person__open:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .person__role {
+    color: var(--slate-600);
+    font-size: var(--step-sm);
+  }
+
+  .person__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    margin-block-start: var(--space-2xs);
+    color: var(--emerald-600);
+    font-size: var(--step-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .bio {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  @media (min-width: 40em) {
+    .bio {
+      grid-template-columns: 12rem 1fr;
+      align-items: start;
+    }
+  }
+
+  .bio__photo {
+    aspect-ratio: 4 / 4.4;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: linear-gradient(145deg, var(--navy-700), var(--navy-950));
+    max-width: 14rem;
+  }
+
+  .bio__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bio__text {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+</style>

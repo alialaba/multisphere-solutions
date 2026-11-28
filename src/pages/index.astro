@@ -1,0 +1,39 @@
+---
+/**
+ * Homepage. Section rhythm: navy hero → white → white → cloud → navy →
+ * white → cloud → white → cloud → white → image CTA → navy footer.
+ * Each section: a heading plus at most one short sentence; images, icons and
+ * cards carry the message. Full detail lives on the inner pages.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import LogoStrip from '@/components/home/LogoStrip.astro';
+import AboutIntro from '@/components/home/AboutIntro.astro';
+import ServicesShowcase from '@/components/home/ServicesShowcase.astro';
+import ImpactStats from '@/components/home/ImpactStats.astro';
+import Sectors from '@/components/home/Sectors.astro';
+import Approach from '@/components/home/Approach.astro';
+import FeaturedProjects from '@/components/home/FeaturedProjects.astro';
+import LatestInsights from '@/components/home/LatestInsights.astro';
+import Testimonials from '@/components/home/Testimonials.astro';
+import { photos } from '@/assets/images';
+---
+
+<BaseLayout
+  contactBand={{
+    heading: 'Let’s work together',
+    text: 'Tell us about your goals. We’ll help turn knowledge into solutions.',
+    image: photos.heroAudience,
+  }}
+>
+  <Hero />
+  <LogoStrip />
+  <AboutIntro />
+  <ServicesShowcase />
+  <ImpactStats />
+  <Sectors />
+  <Approach />
+  <FeaturedProjects />
+  <LatestInsights />
+  <Testimonials />
+</BaseLayout>

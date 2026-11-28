@@ -1,0 +1,146 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import EmptyState from '@/components/site/EmptyState.astro';
+import ImpactStats from '@/components/home/ImpactStats.astro';
+import Testimonials from '@/components/home/Testimonials.astro';
+import { photos } from '@/assets/images';
+import { formatPeriod, getProjects } from '@/lib/content';
+import { serviceImage } from '@/lib/serviceImages';
+import { Image } from 'astro:assets';
+
+const withOutcomes = (await getProjects()).filter((p) => p.data.outcomes.length > 0);
+---
+
+<!-- TODO: page intro copy and verified figures from the client. -->
+<BaseLayout title="Impact" description="Outcomes, achievements, testimonials and evidence of the value of Multisphere Solutions' work.">
+  <PageHero title="Impact" intro="Outcomes, achievements, testimonials and evidence of value." image={photos.serviceTraining} />
+
+
+  <Section aria-labelledby="outcomes-title">
+    <SectionHeader
+      id="outcomes-title"
+      eyebrow="Outcomes"
+      title="Results from our engagements"
+      action={{ label: 'All projects', href: '/projects' }}
+    />
+    {
+      withOutcomes.length === 0 ? (
+        <EmptyState
+          icon="chart-column"
+          title="Project outcomes will appear here"
+          text="As engagements are documented, their results are published on this page."
+          linkLabel="See our projects"
+          linkHref="/projects"
+        />
+      ) : (
+        <ul role="list" class="outcomes" data-reveal="stagger">
+          {withOutcomes.map((p) => (
+            <li class="outcome">
+              <div class="outcome__media">
+                <Image
+                  src={p.data.cover ?? serviceImage[p.data.services[0]].src}
+                  alt=""
+                  widths={[320, 640]}
+                  sizes="(min-width: 64em) 20vw, 100vw"
+                />
+              </div>
+              <div class="outcome__body">
+                <p class="meta">
+                  {(p.data.client ?? p.data.clientType) && <span>{p.data.client ?? p.data.clientType}</span>}
+                  <span>{formatPeriod(p.data.startDate, p.data.endDate)}</span>
+                </p>
+                <h3 class="outcome__title">
+                  <a class="stretched-link" href={`/projects/${p.id}`}>{p.data.title}</a>
+                </h3>
+                <ul role="list" class="check-list">
+                  {p.data.outcomes.slice(0, 3).map((o) => (
+                    <li>
+                      <Icon name="circle-check" />
+                      <span>{o}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Section>
+
+  <ImpactStats />
+
+  <div class="testimonials-wrap">
+    <Testimonials />
+  </div>
+</BaseLayout>
+
+<style>
+  .outcomes {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .outcome {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .outcome:hover {
+    transform: var(--lift);
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (min-width: 48em) {
+    .outcome {
+      grid-template-columns: 16rem 1fr;
+    }
+  }
+
+  .outcome__media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  @media (min-width: 48em) {
+    .outcome__media {
+      aspect-ratio: auto;
+    }
+  }
+
+  .outcome__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .outcome__body {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+  }
+
+  .outcome__title {
+    font-size: var(--step-md);
+  }
+
+  .outcome__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .testimonials-wrap :global(.section) {
+    background: var(--cloud);
+  }
+</style>

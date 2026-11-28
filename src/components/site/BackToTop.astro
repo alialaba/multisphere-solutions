@@ -1,0 +1,75 @@
+---
+/** Floating "back to top" button; appears after scrolling down a screen or so. */
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<button type="button" class="to-top" data-to-top hidden>
+  <Icon name="arrow-up" size="1.25rem" />
+  <span class="visually-hidden">Back to top</span>
+</button>
+
+<style>
+  .to-top {
+    position: fixed;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    z-index: var(--z-overlay);
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--emerald-600);
+    color: var(--white);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    translate: 0 12px;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .to-top[data-visible] {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  .to-top:hover {
+    background: var(--emerald-700);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .to-top:focus-visible {
+    border-radius: var(--radius-full);
+  }
+</style>
+
+<script>
+  import { onPageLoad, pageSignal, prefersReducedMotion } from '@/scripts/lifecycle';
+
+  onPageLoad(() => {
+    const btn = document.querySelector<HTMLButtonElement>('[data-to-top]');
+    if (!btn) return;
+    const signal = pageSignal();
+    btn.hidden = false;
+
+    const update = () => {
+      const show = window.scrollY > window.innerHeight * 0.9;
+      btn.toggleAttribute('data-visible', show);
+      btn.tabIndex = show ? 0 : -1;
+      btn.setAttribute('aria-hidden', String(!show));
+    };
+    window.addEventListener('scroll', update, { passive: true, signal });
+    update();
+
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      // Move keyboard focus to the start of the page.
+      document.querySelector<HTMLElement>('.site-header__logo')?.focus({ preventScroll: true });
+    });
+  });
+</script>
