@@ -10,7 +10,7 @@ export const site = {
     email: 'info@multispheresolutions.com',
     /** Display format; links use the international form (+234…). */
     phones: ['0803 767 0856', '0902 188 8529'],
-    address: 'No. 1 Helen Ofiogwu Close, Pipeline Road, Ilorin, Kwara State',
+    address: 'Best-One Plaza, No. 1 Helen Ofoegbu Close, Pipeline Road, Ilorin, Kwara State, Nigeria',
     // TODO: office hours from client.
     hours: '',
   } as { email: string; phones: string[]; address: string; hours: string },

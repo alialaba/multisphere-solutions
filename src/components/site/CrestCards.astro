@@ -164,12 +164,18 @@ const { values } = Astro.props;
       flex-grow: 2.6;
     }
 
+    /* The head grows to fill spare height; the text never shrinks, so the
+       card grows to fit the definition instead of clipping it. */
     .crest-card__head {
+      flex: 1 1 auto;
       grid-template-columns: 1fr;
       align-content: start;
       gap: var(--space-s);
-      height: 100%;
       padding: var(--space-m);
+    }
+
+    .crest-card__text {
+      flex-shrink: 0;
     }
 
     .crest-card__letter {
@@ -195,9 +201,12 @@ const { values } = Astro.props;
         max-height var(--duration-slow) var(--ease-out);
     }
 
+    /* Cap is only for the open/close animation; it must exceed the longest
+       definition, or the text and its bottom padding get clipped. */
     .crest-card[data-active] .crest-card__text {
-      max-height: 12rem;
+      max-height: 32rem;
       opacity: 1;
+      padding-block-end: var(--space-l);
     }
 
     /* Collapsed text is removed from the accessibility tree while hidden */

@@ -4,8 +4,11 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Fonts and favicon
-/favicon.svg
+# Favicons and app icons
+/favicon.ico
+  Cache-Control: public, max-age=86400
+
+/*.png
   Cache-Control: public, max-age=86400
 
 # Sensible security defaults for every page

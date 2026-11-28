@@ -1,30 +1,50 @@
 ---
 /**
- * Placeholder brand lockup until the client's logo file arrives:
- * an overlapping-circles mark (the "multi-sphere" motif) + text wordmark.
- * Colours follow the surrounding text colour; the accent sphere is emerald.
+ * Client logo (from src/assets/brand/, generated from logo-original.jpg:
+ * tagline removed, background transparent).
+ *
+ * tone="light"  navy logo for light backgrounds
+ * tone="dark"   white version for navy backgrounds
+ * tone="auto"   renders both; the parent decides which shows by setting
+ *               --logo-light / --logo-dark (used by the header as it changes state)
+ * layout="horizontal" (mark beside wordmark) or "stacked" (mark above).
+ *
+ * The image is decorative inside a link that already has an accessible name,
+ * so alt is empty by default; pass `alt` when the logo stands alone.
  */
+import { Image } from 'astro:assets';
+import logoLight from '@/assets/brand/logo.png';
+import logoDark from '@/assets/brand/logo-dark.png';
+import stackedLight from '@/assets/brand/logo-stacked.png';
+import stackedDark from '@/assets/brand/logo-stacked-dark.png';
+
 interface Props {
-  /** Hide the wordmark (mark only). */
-  markOnly?: boolean;
+  tone?: 'light' | 'dark' | 'auto';
+  layout?: 'horizontal' | 'stacked';
+  /** Rendered height of the logo (any CSS length). */
+  height?: string;
+  alt?: string;
   class?: string;
 }
 
-const { markOnly = false, class: className } = Astro.props;
+const { tone = 'light', layout = 'horizontal', height = '2.75rem', alt = '', class: className } = Astro.props;
+const light = layout === 'stacked' ? stackedLight : logoLight;
+const dark = layout === 'stacked' ? stackedDark : logoDark;
+const widths = layout === 'stacked' ? [200, 400] : [320, 640];
+// Rendered widths are ~300px (header) and ~190px (footer); fixed hints pick the 1x/2x files.
+const sizes = layout === 'stacked' ? '200px' : '320px';
+const eager = { loading: 'eager' as const, decoding: 'async' as const };
 ---
 
-<span class:list={['logo', className]}>
-  <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-    <circle cx="15" cy="15" r="10" class="logo__ring" />
-    <circle cx="25" cy="15" r="10" class="logo__ring" />
-    <circle cx="20" cy="24" r="10" class="logo__accent" />
-  </svg>
+<span class:list={['logo', `logo--${tone}`, className]} style={`--logo-h: ${height}`}>
   {
-    !markOnly && (
-      <span class="logo__text">
-        <span class="logo__name">Multisphere</span>
-        <span class="logo__suffix">Solutions</span>
-      </span>
+    (tone === 'light' || tone === 'auto') && (
+      <Image src={light} alt={alt} widths={widths} sizes={sizes} class="logo__img logo__img--light" {...eager} />
+    )
+  }
+  {
+    (tone === 'dark' || tone === 'auto') && (
+      <Image src={dark} alt={tone === 'auto' ? '' : alt} widths={widths} sizes={sizes} class="logo__img logo__img--dark" {...eager} />
     )
   }
 </span>
@@ -33,55 +53,24 @@ const { markOnly = false, class: className } = Astro.props;
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    color: inherit;
+    max-width: 100%;
   }
 
-  .logo__mark {
-    flex-shrink: 0;
-    width: 2.4rem;
-    height: 2.4rem;
-    overflow: visible;
+  .logo :global(.logo__img) {
+    display: block;
+    width: auto;
+    height: var(--logo-h);
+    max-width: 100%;
+    object-fit: contain;
   }
 
-  .logo__ring {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
+  /* Auto: the parent picks the version by setting --logo-light / --logo-dark
+     (display values). Default: light logo. */
+  .logo--auto :global(.logo__img--light) {
+    display: var(--logo-light, block);
   }
 
-  .logo__accent {
-    fill: var(--emerald-500);
-    fill-opacity: 0.9;
-    stroke: var(--emerald-500);
-    stroke-width: 2.4;
-    mix-blend-mode: multiply;
-  }
-
-  :global([data-surface='inverse']) .logo__accent,
-  :global(.site-header[data-tone='dark']) .logo__accent {
-    mix-blend-mode: normal;
-    fill-opacity: 0.85;
-  }
-
-  .logo__text {
-    display: grid;
-    line-height: 1;
-  }
-
-  .logo__name {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: var(--weight-heavy);
-    letter-spacing: -0.03em;
-  }
-
-  .logo__suffix {
-    margin-block-start: 0.15rem;
-    font-size: 0.7rem;
-    font-weight: var(--weight-semibold);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    opacity: 0.75;
+  .logo--auto :global(.logo__img--dark) {
+    display: var(--logo-dark, none);
   }
 </style>
