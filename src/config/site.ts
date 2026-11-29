@@ -8,18 +8,17 @@ export const site = {
   lang: 'en-GB',
   contact: {
     email: 'info@multispheresolutions.com',
-    /** Display format; links use the international form (+234…). */
-    phones: ['0803 767 0856', '0902 188 8529'],
+    /** Display format; links use the digits (+234…). */
+    phones: ['+234 803 767 0856', '+234 902 188 8529', '+234 916 118 9401'],
     address: 'Best-One Plaza, No. 1 Helen Ofoegbu Close, Pipeline Road, Ilorin, Kwara State, Nigeria',
-    // TODO: office hours from client.
-    hours: '',
+    hours: 'Monday to Saturday, 9:00 am – 6:00 pm',
   } as { email: string; phones: string[]; address: string; hours: string },
-  /** Add profile URLs as they become available; empty entries are not rendered. */
+  /** Profile URLs; empty entries are not rendered. */
   social: {
     linkedin: '',
-    x: '',
-    facebook: '',
-    instagram: '',
+    x: 'https://x.com/multispheresols',
+    facebook: 'https://www.facebook.com/multispheresols',
+    instagram: 'https://www.instagram.com/multispheresols',
   } as Record<'linkedin' | 'x' | 'facebook' | 'instagram', string>,
 } as const;
 

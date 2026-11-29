@@ -4,7 +4,8 @@
  * Decorative by default (aria-hidden). Pass `label` when the icon carries
  * meaning on its own, e.g. an icon-only button or social link.
  *
- * Accepts any Lucide name (https://lucide.dev/icons) plus a few v1 aliases.
+ * Accepts any Lucide name (https://lucide.dev/icons), a few v1 aliases, and
+ * local brand icons from src/icons/ prefixed "brand-" (e.g. "brand-x").
  */
 import { Icon as AstroIcon } from 'astro-icon/components';
 
@@ -15,7 +16,6 @@ const aliases: Record<string, string> = {
   'alert-circle': 'circle-alert',
   'alert-triangle': 'triangle-alert',
   file: 'file-text',
-  x: 'twitter', // the X (Twitter) brand mark; use 'close' for a close icon
 };
 
 interface Props {
@@ -30,11 +30,13 @@ interface Props {
 }
 
 const { name, label, size = '1em', class: className, 'stroke-width': strokeWidth = 1.75 } = Astro.props;
+// Brand marks Lucide doesn't have live in src/icons/ (e.g. "brand-x" for X).
 const resolved = aliases[name] ?? name;
+const iconRef = resolved.startsWith('brand-') ? resolved : `lucide:${resolved}`;
 ---
 
 <AstroIcon
-  name={`lucide:${resolved}`}
+  name={iconRef}
   width={size}
   height={size}
   class:list={['icon', className]}

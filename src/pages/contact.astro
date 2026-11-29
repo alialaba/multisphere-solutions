@@ -27,6 +27,21 @@ const details: { icon: string; label: string; links?: { text: string; href: stri
   { icon: 'phone', label: 'Phone', links: phones.map((ph) => ({ text: ph, href: telHref(ph) })), todo: 'TODO: phone number' },
   { icon: 'map-pin', label: 'Office', text: address, todo: 'TODO: office address' },
   { icon: 'clock', label: 'Hours', text: hours, todo: 'TODO: office hours' },
+  {
+    icon: 'share-2',
+    label: 'Follow us',
+    links: (
+      [
+        ['X', site.social.x],
+        ['Facebook', site.social.facebook],
+        ['Instagram', site.social.instagram],
+        ['LinkedIn', site.social.linkedin],
+      ] as const
+    )
+      .filter(([, url]) => url)
+      .map(([text, href]) => ({ text, href })),
+    todo: 'TODO: social links',
+  },
 ];
 
 // A real sequence, so numbered steps are appropriate here.
@@ -97,7 +112,7 @@ const steps = [
                   <span class="detail__label">{d.label}</span>
                   {d.links && d.links.length > 0 ? (
                     <span class="detail__links">
-                      {d.links.map((l) => <a href={l.href}>{l.text}</a>)}
+                      {d.links.map((l) => (l.href.startsWith("http") ? <a href={l.href} rel="noopener" target="_blank">{l.text}<span class="visually-hidden"> (opens in a new tab)</span></a> : <a href={l.href}>{l.text}</a>))}
                     </span>
                   ) : d.text ? (
                     <span>{d.text}</span>

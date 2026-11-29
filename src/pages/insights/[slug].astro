@@ -35,7 +35,7 @@ const hero = d.cover
 const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const share = [
   { label: 'LinkedIn', icon: 'linkedin', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}` },
-  { label: 'X', icon: 'twitter', href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(d.title)}` },
+  { label: 'X', icon: 'brand-x', href: `https://x.com/intent/post?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(d.title)}` },
   { label: 'Email', icon: 'mail', href: `mailto:?subject=${encodeURIComponent(d.title)}&body=${encodeURIComponent(pageUrl)}` },
 ];
 

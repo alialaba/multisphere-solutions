@@ -2,7 +2,7 @@
 /**
  * Site footer (v2): newsletter row, brand + tagline + socials, quick links,
  * services, contact details with icons, copyright.
- * Empty contact/social values render as clearly marked TODO placeholders.
+ * Empty contact values render as TODO placeholders; empty social links are hidden.
  */
 import Container from '@/components/ui/Container.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -16,7 +16,7 @@ const year = new Date().getFullYear();
 const { email, phones, address } = site.contact;
 const socials = [
   { key: 'linkedin', label: 'LinkedIn', icon: 'linkedin' },
-  { key: 'x', label: 'X (Twitter)', icon: 'twitter' },
+  { key: 'x', label: 'X', icon: 'brand-x' },
   { key: 'facebook', label: 'Facebook', icon: 'facebook' },
   { key: 'instagram', label: 'Instagram', icon: 'instagram' },
 ] as const;
@@ -50,21 +50,15 @@ const socials = [
         <p class="site-footer__about">Professional services and consultancy for institutions, organisations and partners in Nigeria and beyond.</p>
         <ul role="list" class="socials">
           {
-            socials.map((s) =>
-              site.social[s.key] ? (
+            socials
+              .filter((s) => site.social[s.key])
+              .map((s) => (
                 <li>
                   <a href={site.social[s.key]} rel="noopener" target="_blank">
-                    <Icon name={s.icon} size="1.2rem" label={`${s.label} (opens in a new tab)`} />
+                    <Icon name={s.icon} size="1.2rem" label={`Multisphere on ${s.label} (opens in a new tab)`} />
                   </a>
                 </li>
-              ) : (
-                <li>
-                  <span class="socials__todo todo" title={`TODO: add ${s.label} URL in src/config/site.ts`}>
-                    <Icon name={s.icon} size="1.2rem" label={`${s.label} (link to be added)`} />
-                  </span>
-                </li>
-              ),
-            )
+              ))
           }
         </ul>
       </div>
